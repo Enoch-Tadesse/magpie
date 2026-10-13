@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+.sysroot/
+src-tauri/gen/schemas/
+*.log
+# Locally installed agent skills, not part of the product
+.claude/
+.impeccable/
