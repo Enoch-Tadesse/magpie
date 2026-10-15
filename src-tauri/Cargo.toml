@@ -1,0 +1,36 @@
+[package]
+name = "cpy"
+description = "Clipboard history panel for Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "cpy_lib"
+
+[[bin]]
+name = "cpy"
+path = "src/main.rs"
+
+[dependencies]
+cpy-core.workspace = true
+futures-util = { version = "0.3", default-features = false }
+gtk = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+tauri = "2"
+thiserror.workspace = true
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[build-dependencies]
+tauri-build = "2"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

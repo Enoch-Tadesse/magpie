@@ -15,24 +15,45 @@ Goal: a Linux clipboard history that looks and behaves like the Windows 11
 
     GNOME Shell extension (GJS)            cpy daemon (Rust, Tauri 2)
     ---------------------------            ------------------------------
-    clipboard watcher     -- Ingest() -->  filter, dedupe, history store
-    global shortcut       -- Toggle() -->  popup window (React + shadcn/ui)
+    clipboard watcher   -- Offer() ----->  picks formats, returns pipes
+                        -- Commit() ---->  filter, dedupe, history store
+    global shortcut     -- Toggle() ---->  popup window (React + shadcn/ui)
     popup placement                        settings window
-    Ctrl+V injection      <-- Paste() ---  owns the clipboard on selection
+    dismissal           -- Dismiss() --->
+    key injection       <-- Paste() -----  owns the clipboard on selection
+    emoji insertion     <-- InsertText()
 
-- **D-Bus contract.** Daemon: `app.cpy.Cpy` (`Toggle`, `Ingest`,
-  `OpenSettings`), D-Bus activated. Extension: `app.cpy.Shell` (`Paste`,
-  `InsertText`, `Shortcut`), which only answers the owner of `app.cpy.Cpy`.
-  History contents are never readable over D-Bus.
-- **Setting the clipboard.** The daemon does it through GTK while the popup has
-  focus, so it can offer several formats at once (HTML and plain text).
-- **Pasting.** Hide popup, wait until the previous window has focus again, then
-  send Ctrl+V (Ctrl+Shift+V for terminals).
-- **Placement.** At the text caret when the input method reports one, else at
-  the pointer; clamped to the monitor's work area.
-- **Storage.** One directory per entry. Unpinned entries live in
+The daemon is `app.cpy.Cpy` on the session bus, the extension `app.cpy.Shell`.
+History contents are never readable over D-Bus.
+
+## Design decisions
+
+An earlier draft was reviewed against Windows documentation and tested in an
+isolated GNOME Shell 50. What that changed, and why:
+
+- **Clipboard data travels through pipes**, not D-Bus arrays. Reading with a
+  size cap truncates silently and breaks later pastes from the same source, so
+  the extension always transfers everything and the daemon drains the excess.
+  Reads carry a timeout, because a hung clipboard owner never answers.
+- **Sensitive copies are never transferred.** The daemon rejects them from the
+  list of MIME types alone.
+- **The daemon sets the clipboard before hiding the popup.** Mutter ignores
+  clipboard changes from unfocused clients. The selection carries a private
+  marker type: the extension skips it when recording, so pasting does not
+  reorder the history, and waits for it before sending Ctrl+V.
+- **Ctrl+V is sent by keysym on Latin layouts and by key code on others.**
+  Neither works everywhere. Terminals get Ctrl+Shift+V.
+- **The extension decides when the popup is dismissed.** The client loses
+  keyboard focus while being dragged and while an emoji is inserted.
+- **Super+V is taken over at runtime only.** GNOME's own settings are never
+  written, so a crash or uninstall cannot leave them changed.
+- **`Paste` and `InsertText` only work for a moment after the popup was open**,
+  so other programs cannot use the extension to type.
+- **Storage** is one directory per entry. Unpinned entries live in
   `$XDG_RUNTIME_DIR` (memory-backed, gone at logout, never on disk); pinned
-  ones in `$XDG_DATA_HOME`. This gives the Windows restart semantics for free.
+  ones in `$XDG_DATA_HOME`.
+- **Placement** is just below the text caret when the input method reports one,
+  else the bottom right of the work area.
 
 ## Behaviour to match
 
@@ -40,20 +61,25 @@ Goal: a Linux clipboard history that looks and behaves like the Windows 11
 |---|---|
 | 25 entries, oldest unpinned dropped first | same |
 | Text, HTML and images; files not recorded | same |
-| Item size limit | 4 MB text, 32 MB image |
-| Copying a duplicate moves it to the top | same |
+| 4 MB per item | 4 MB text; 32 MB images, so 4K screenshots fit |
+| Copying a duplicate moves it to the top | same, if every format matches |
+| Pinned entries keep their place in the list | same |
 | Click or Enter pastes into the focused app and closes | same |
-| Pasted entry becomes the current clipboard | same |
+| Pasted entry becomes the current clipboard but keeps its place | same |
 | Pin; pinned entries survive Clear all and restart | same |
-| "..." menu: paste as text, delete | same |
+| "..." reveals "Paste as text" and "Delete" on the card | same |
 | Clear all | same |
 | Arrows, Enter, Delete, Esc, Tab | same |
 | Click outside closes; title bar drags | same |
 | Empty state and "history is off" state with Turn on | same |
 | Password managers can opt out | `x-kde-passwordManagerHint` |
-| Emoji, kaomoji and symbol tabs beside the clipboard tab | same |
+| Recent, emoji, kaomoji and symbol tabs beside the clipboard tab | same |
+| Inserting an emoji keeps the panel open and the clipboard intact | same |
 | GIF tab | omitted: needs a third-party online service and key |
 | Light/dark theme and accent colour | from the desktop portal |
+
+The behaviour is the specification; the look is a modern design of its own, not
+a pixel copy.
 
 ## Stages (one commit each)
 
