@@ -1,0 +1,192 @@
+//! Functions the user interface can call.
+
+#![expect(clippy::needless_pass_by_value, reason = "Tauri passes command arguments by value")]
+
+use cpy_core::{Clip, EntryId};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State as Managed, async_runtime::channel};
+use tracing::warn;
+use zbus::Connection;
+
+use crate::{
+    appearance::{self, Appearance},
+    config::Settings,
+    panel, selection, settings_window,
+    shell::ShellProxy,
+    state::{State, announce_history},
+    view::PanelState,
+};
+
+type Result<T = ()> = std::result::Result<T, Error>;
+
+/// A failure, passed to the user interface as its message.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error(transparent)]
+    History(#[from] cpy_core::Error),
+    #[error(transparent)]
+    Window(#[from] tauri::Error),
+    #[error("cannot save settings: {0}")]
+    Settings(#[from] std::io::Error),
+    #[error("the desktop integration did not respond: {0}")]
+    Shell(#[from] zbus::Error),
+    #[error("the desktop refused the clipboard change")]
+    Clipboard,
+}
+
+impl Serialize for Error {
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> std::result::Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+#[tauri::command]
+pub fn panel_state(state: Managed<'_, State>) -> PanelState {
+    state.panel()
+}
+
+/// Makes an entry the current clipboard content and pastes it.
+#[tauri::command]
+pub async fn paste_entry(
+    app: AppHandle,
+    state: Managed<'_, State>,
+    bus: Managed<'_, Connection>,
+    id: EntryId,
+    plain: bool,
+) -> Result {
+    let mut clip = state.history().clip(id)?;
+    if plain {
+        clip = Clip { text: clip.text, ..Clip::default() };
+    }
+    // The compositor only accepts this while the panel has the focus.
+    set_clipboard(&app, clip).await?;
+    panel::hide(&app)?;
+    if let Err(error) = ShellProxy::new(&bus).await?.paste().await {
+        // The entry is on the clipboard, so the user can still paste it.
+        warn!(%error, "cannot paste automatically");
+    }
+    Ok(())
+}
+
+async fn set_clipboard(app: &AppHandle, clip: Clip) -> Result {
+    let (sender, mut receiver) = channel(1);
+    app.run_on_main_thread(move || {
+        let _ = sender.try_send(selection::offer(clip));
+    })?;
+    if receiver.recv().await == Some(true) { Ok(()) } else { Err(Error::Clipboard) }
+}
+
+#[tauri::command]
+pub fn set_pinned(app: AppHandle, state: Managed<'_, State>, id: EntryId, pinned: bool) -> Result {
+    state.history().set_pinned(id, pinned)?;
+    announce_history(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn remove_entry(app: AppHandle, state: Managed<'_, State>, id: EntryId) -> Result {
+    state.history().remove(id)?;
+    announce_history(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn clear_history(app: AppHandle, state: Managed<'_, State>) -> Result {
+    state.history().clear()?;
+    announce_history(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn hide_panel(app: AppHandle) -> Result {
+    Ok(panel::hide(&app)?)
+}
+
+#[tauri::command]
+pub fn start_drag(app: AppHandle) -> Result {
+    Ok(panel::start_drag(&app)?)
+}
+
+/// Types an emoji or symbol into the application behind the panel.
+#[tauri::command]
+pub async fn insert_text(
+    state: Managed<'_, State>,
+    bus: Managed<'_, Connection>,
+    text: String,
+) -> Result {
+    if let Err(error) = state.recent().update(|recent| recent.add(&text)) {
+        warn!(%error, "cannot save recent symbols");
+    }
+    Ok(ShellProxy::new(&bus).await?.insert_text(&text).await?)
+}
+
+#[tauri::command]
+pub fn recent_symbols(state: Managed<'_, State>) -> Vec<String> {
+    state.recent().get().as_slice().to_vec()
+}
+
+#[tauri::command]
+pub async fn open_settings(app: AppHandle) -> Result {
+    panel::hide(&app)?;
+    Ok(settings_window::open(&app)?)
+}
+
+#[tauri::command]
+pub fn settings(state: Managed<'_, State>) -> Settings {
+    state.settings().get().clone()
+}
+
+#[tauri::command]
+pub fn update_settings(app: AppHandle, state: Managed<'_, State>, settings: Settings) -> Result {
+    let saved = state.settings().update(|current| *current = settings.clone());
+    app.emit("settings-changed", &settings)?;
+    announce_history(&app);
+    appearance::announce(&app);
+    Ok(saved?)
+}
+
+#[tauri::command]
+pub fn appearance(app: AppHandle) -> Appearance {
+    appearance::current(&app)
+}
+
+/// The panel's shortcut, if this desktop lets Cpy manage it.
+#[derive(Debug, Serialize)]
+pub struct Shortcut {
+    accelerator: Option<String>,
+}
+
+#[tauri::command]
+pub async fn shortcut(bus: Managed<'_, Connection>) -> Result<Shortcut> {
+    let shell = ShellProxy::new(&bus).await?;
+    Ok(Shortcut { accelerator: shell.shortcut().await.ok() })
+}
+
+#[tauri::command]
+pub async fn set_shortcut(bus: Managed<'_, Connection>, accelerator: String) -> Result {
+    Ok(ShellProxy::new(&bus).await?.set_shortcut(&accelerator).await?)
+}
+
+/// Serves thumbnails as `cpy-thumbnail://localhost/<id>`.
+pub fn thumbnail(app: &AppHandle, path: &str) -> tauri::http::Response<Vec<u8>> {
+    use tauri::http::{Response, StatusCode, header};
+
+    let png = path
+        .trim_start_matches('/')
+        .parse()
+        .ok()
+        .and_then(|id| app.state::<State>().history().thumbnail(EntryId(id)).ok());
+    let (status, body) = match png {
+        Some(png) => (StatusCode::OK, png),
+        None => (StatusCode::NOT_FOUND, Vec::new()),
+    };
+    let mut response = Response::new(body);
+    *response.status_mut() = status;
+    response
+        .headers_mut()
+        .insert(header::CONTENT_TYPE, header::HeaderValue::from_static("image/png"));
+    response
+}
