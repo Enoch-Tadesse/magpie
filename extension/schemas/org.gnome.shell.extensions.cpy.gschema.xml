@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.cpy" path="/org/gnome/shell/extensions/cpy/">
+    <key name="toggle-panel" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Shortcut that opens the clipboard history</summary>
+    </key>
+    <key name="toggle-message-tray" type="as">
+      <default>[]</default>
+      <summary>Remaining shortcuts of GNOME's notification list</summary>
+      <description>Managed by the extension. While the panel's shortcut is one GNOME uses for the notification list, GNOME's binding is replaced at runtime by one that reads this key.</description>
+    </key>
+  </schema>
+</schemalist>
