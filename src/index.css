@@ -102,3 +102,12 @@
     }
   }
 }
+
+@layer components {
+  /* The window is larger than the panel to leave room for this shadow. */
+  .panel-surface {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 6px 14px rgb(0 0 0 / 0.22);
+  }
+}
