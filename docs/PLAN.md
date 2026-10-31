@@ -55,6 +55,25 @@ isolated GNOME Shell 50. What that changed, and why:
 - **Placement** is just below the text caret when the input method reports one,
   else the bottom right of the work area.
 
+### Other desktops
+
+Without the extension the daemon's `platform` module does the work itself:
+
+| | Wayland | X11 |
+|---|---|---|
+| Clipboard | `ext-data-control-v1`, else `wlr-data-control-unstable-v1` | XFIXES |
+| Ctrl+V | `zwp_virtual_keyboard_v1` (not on KDE Plasma) | XTEST |
+| Placement | up to the compositor | bottom right of the monitor in use |
+
+- Where no key can be pressed, the chosen entry stays on the clipboard for the
+  user to paste.
+- Emoji are pasted as well: this replaces the clipboard and closes the panel.
+- The panel closes when it loses the focus, except while it is dragged. X11
+  takes the focus away as soon as the shortcut is pressed, so a `toggle` just
+  after that does not open the panel again.
+- The user binds the shortcut to `cpy toggle` in the desktop's settings, and
+  the daemon has to be started at login.
+
 ## Behaviour to match
 
 | Windows 11 | Cpy |

@@ -17,6 +17,7 @@ path = "src/main.rs"
 cpy-core.workspace = true
 futures-util = { version = "0.3", default-features = false }
 gtk = "0.18"
+rustix = { version = "1", features = ["event", "fs"] }
 serde.workspace = true
 serde_json.workspace = true
 tauri = "2"
@@ -24,6 +25,11 @@ thiserror.workspace = true
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", features = ["xfixes", "xtest"] }
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 
 [build-dependencies]

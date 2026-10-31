@@ -1,8 +1,15 @@
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::{
+    io,
+    os::fd::OwnedFd,
+    sync::{Mutex, MutexGuard, PoisonError},
+};
 
 use cpy_core::{Clip, EntryId, History, Limits, PreparedClip};
 use gtk::glib;
-use tauri::{AppHandle, Emitter, Manager, async_runtime::spawn_blocking};
+use tauri::{
+    AppHandle, Emitter, Manager,
+    async_runtime::{spawn, spawn_blocking},
+};
 use tracing::{debug, error};
 
 use crate::{
@@ -51,6 +58,19 @@ impl State {
         lock(&self.captures)
     }
 
+    /// Starts receiving a clipboard change, unless the history is off. Returns
+    /// a token for [`commit`] and the pipe to write each wanted format to.
+    pub fn start_capture(
+        &self,
+        mime_types: &[String],
+    ) -> io::Result<(u64, Vec<(String, OwnedFd)>)> {
+        if !self.settings().get().history_enabled {
+            return Ok((0, Vec::new()));
+        }
+        let limits = *self.history().limits();
+        self.captures().start(mime_types, &limits)
+    }
+
     pub fn panel(&self) -> PanelState {
         let enabled = self.settings().get().history_enabled;
         PanelState::new(enabled, &self.history())
@@ -69,8 +89,16 @@ pub fn announce_history(app: &AppHandle) {
     }
 }
 
+/// Records the change being received under `token`, unless a newer one came.
+pub fn commit(app: &AppHandle, token: u64) {
+    let capture = app.state::<State>().captures().finish(token);
+    if let Some(capture) = capture {
+        spawn(record(app.clone(), capture));
+    }
+}
+
 /// Adds a received clipboard change to the history.
-pub async fn record(app: AppHandle, capture: Capture) {
+async fn record(app: AppHandle, capture: Capture) {
     let clip = match capture.into_clip().await {
         Ok(Ok(clip)) => clip,
         Ok(Err(reason)) => return debug!(%reason, "not recording clipboard change"),

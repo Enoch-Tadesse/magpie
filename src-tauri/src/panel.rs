@@ -2,8 +2,11 @@
 //! it appears instantly.
 
 use tauri::{
-    AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    WindowEvent,
 };
+
+use crate::platform::{self, Platform};
 
 /// Label of the panel's window.
 const LABEL: &str = "panel";
@@ -34,7 +37,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             let _ = handle.hide();
         }
     });
-    Ok(())
+    platform::manage_panel(&window)
 }
 
 pub fn toggle(app: &AppHandle) -> tauri::Result<()> {
@@ -42,6 +45,10 @@ pub fn toggle(app: &AppHandle) -> tauri::Result<()> {
     if window.is_visible()? {
         return window.hide();
     }
+    if app.state::<Platform>().just_dismissed_panel() {
+        return Ok(());
+    }
+    platform::place_panel(&window, LogicalSize::new(WIDTH, HEIGHT));
     // Lets the page go back to its initial state before it can be seen.
     window.emit("panel-shown", ())?;
     window.show()?;
@@ -53,6 +60,7 @@ pub fn hide(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn start_drag(app: &AppHandle) -> tauri::Result<()> {
+    app.state::<Platform>().drag_started();
     window(app)?.start_dragging()
 }
 

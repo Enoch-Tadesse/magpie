@@ -1,21 +1,18 @@
 use gtk::{gdk, glib};
 use tauri::{AppHandle, Manager, RunEvent, async_runtime};
-use tracing::{info, warn};
+use tracing::info;
 use zbus::{Connection, connection, fdo::RequestNameFlags};
 
 use crate::{
     APP_ID, appearance, commands, panel,
+    platform::{self, Platform},
     service::{OBJECT_PATH, Service},
-    shell::{PROTOCOL_VERSION, ShellProxy},
     state::State,
 };
 
 /// Runs the background service until it is told to quit.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    // GTK derives the Wayland app id from these, and the desktop recognises
-    // the windows by it.
     glib::set_prgname(Some(APP_ID));
-    gdk::set_program_class(APP_ID);
 
     tauri::Builder::default()
         .manage(State::load()?)
@@ -40,7 +37,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             commands::start_drag,
             commands::update_settings,
         ])
-        .setup(|app| Ok(start(app.handle())?))
+        .setup(|app| start(app.handle()))
         .build(tauri::generate_context!())?
         .run(|_, event| {
             // Closing the settings window must not end the service.
@@ -52,11 +49,19 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    // The Wayland app id, by which the desktop recognises the windows.
+    gdk::set_program_class(APP_ID);
     panel::create(app)?;
-    let bus = async_runtime::block_on(connect(app))?;
-    app.manage(bus.clone());
-    async_runtime::spawn(appearance::follow(app.clone(), bus.clone()));
-    async_runtime::spawn(check_extension(bus));
+    let bus = match async_runtime::block_on(connect(app)) {
+        Err(zbus::Error::NameTaken) => {
+            // Autostart and D-Bus activation may both start it at login.
+            info!("already running");
+            std::process::exit(0);
+        }
+        result => result?,
+    };
+    async_runtime::spawn(appearance::follow(app.clone(), bus));
+    async_runtime::spawn(platform::run(app.clone()));
     info!("ready");
     Ok(())
 }
@@ -67,20 +72,7 @@ async fn connect(app: &AppHandle) -> zbus::Result<Connection> {
         .serve_at(OBJECT_PATH, Service::new(app.clone()))?
         .build()
         .await?;
+    app.manage(Platform::new(&bus).await?);
     bus.request_name_with_flags(APP_ID, RequestNameFlags::DoNotQueue.into()).await?;
     Ok(bus)
-}
-
-/// GNOME keeps running an old extension until the next login.
-async fn check_extension(bus: Connection) {
-    let version = async { ShellProxy::new(&bus).await?.protocol_version().await }.await;
-    match version {
-        Ok(PROTOCOL_VERSION) => {}
-        Ok(version) => warn!(
-            version,
-            expected = PROTOCOL_VERSION,
-            "the GNOME Shell extension has a different version; log out to update it"
-        ),
-        Err(error) => warn!(%error, "the GNOME Shell extension is not running"),
-    }
 }

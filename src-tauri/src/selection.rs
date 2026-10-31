@@ -4,7 +4,7 @@ use cpy_core::Clip;
 use gtk::{TargetEntry, TargetFlags, gdk};
 
 /// Tells the desktop integration that a selection comes from the history.
-const OWN_MARKER: &str = "application/x-cpy-selection";
+pub const OWN_MARKER: &str = "application/x-cpy-selection";
 
 /// Names applications use for plain text, on Wayland and X11.
 const TEXT_TARGETS: [&str; 5] =
