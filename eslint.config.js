@@ -9,7 +9,7 @@ export default tseslint.config(
   {
     rules: {
       // `invoke<void>` is how Tauri commands without a result are typed.
-      "@typescript-eslint/no-invalid-void-type": ["error", { allowInGenericTypeArguments: true }],
+      "@typescript-eslint/no-invalid-void-type": "off",
       "@typescript-eslint/no-non-null-assertion": "off",
     },
   },

@@ -5,7 +5,7 @@
 use cpy_core::{Clip, EntryId};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State as Managed, async_runtime::channel};
-use tracing::warn;
+use tracing::{debug, warn};
 use zbus::Connection;
 
 use crate::{
@@ -57,6 +57,7 @@ pub async fn paste_entry(
     id: EntryId,
     plain: bool,
 ) -> Result {
+    debug!(%id, plain, "pasting an entry");
     let mut clip = state.history().clip(id)?;
     if plain {
         clip = Clip { text: clip.text, ..Clip::default() };

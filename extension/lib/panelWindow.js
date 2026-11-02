@@ -33,8 +33,8 @@ export class PanelWindow {
 
         global.display.connectObject(
             'window-created', (_display, window) => this.#watch(window),
-            'notify::focus-window', () => this.#dismissIfUnfocused(),
-            'workspace-switched', () => this.#dismiss(), this);
+            'notify::focus-window', () => this.#dismissIfUnfocused(), this);
+        global.workspace_manager.connectObject('workspace-switched', () => this.#dismiss(), this);
         // Shell menus take the keyboard without changing the focused window.
         global.stage.connectObject('notify::key-focus', () => {
             if (global.stage.key_focus)
@@ -76,6 +76,7 @@ export class PanelWindow {
         this.#window?.disconnectObject(this);
         this.#setTarget(null);
         global.display.disconnectObject(this);
+        global.workspace_manager.disconnectObject(this);
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
     }

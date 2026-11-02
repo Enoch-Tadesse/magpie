@@ -114,13 +114,12 @@ export class ClipboardWatcher {
             for (const [mimeType, stream] of streams) {
                 if (available.includes(mimeType)) {
                     // Always read to the end; stopping early breaks the
-                    // selection for whoever pastes it next.
+                    // selection for whoever pastes it next. This also closes
+                    // the stream.
                     // eslint-disable-next-line no-await-in-loop
                     await this.#selection.transfer_async(
                         Meta.SelectionType.SELECTION_CLIPBOARD, mimeType, -1, stream, cancellable);
                 }
-                // eslint-disable-next-line no-await-in-loop
-                await stream.close_async(GLib.PRIORITY_DEFAULT, null);
             }
         } finally {
             if (timeoutId)

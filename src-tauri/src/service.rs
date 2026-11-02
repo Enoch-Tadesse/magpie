@@ -1,5 +1,11 @@
 //! The daemon's D-Bus interface.
 
+#![expect(
+    clippy::needless_pass_by_value,
+    clippy::unused_self,
+    reason = "zbus dictates these signatures"
+)]
+
 use std::os::fd::OwnedFd;
 
 use tauri::{AppHandle, Manager, async_runtime::spawn};
@@ -32,23 +38,23 @@ fn failed(error: impl std::fmt::Display) -> fdo::Error {
 #[interface(name = "app.cpy.Cpy1")]
 impl Service {
     /// Opens the panel, or closes it if it is open.
-    async fn toggle(&self) -> fdo::Result<()> {
+    fn toggle(&self) -> fdo::Result<()> {
         panel::toggle(&self.app).map_err(failed)
     }
 
     /// Closes the panel.
-    async fn dismiss(&self) -> fdo::Result<()> {
+    fn dismiss(&self) -> fdo::Result<()> {
         panel::hide(&self.app).map_err(failed)
     }
 
     /// Opens the settings window.
-    async fn open_settings(&self) -> fdo::Result<()> {
+    fn open_settings(&self) -> fdo::Result<()> {
         settings_window::open(&self.app).map_err(failed)
     }
 
     /// Announces a clipboard change. Returns a token for `commit` and, for
     /// each format to be sent, the pipe to write it to.
-    async fn offer(
+    fn offer(
         &self,
         mime_types: Vec<String>,
     ) -> fdo::Result<(u64, Vec<(String, zvariant::OwnedFd)>)> {
@@ -66,7 +72,7 @@ impl Service {
     }
 
     /// Records the change offered under `token`, now that all data was sent.
-    async fn commit(&self, token: u64) {
+    fn commit(&self, token: u64) {
         let capture = self.app.state::<State>().captures().finish(token);
         if let Some(capture) = capture {
             spawn(record(self.app.clone(), capture));
@@ -75,7 +81,7 @@ impl Service {
 
     /// Version of this interface.
     #[zbus(property(emits_changed_signal = "const"))]
-    async fn protocol_version(&self) -> u32 {
+    fn protocol_version(&self) -> u32 {
         shell::PROTOCOL_VERSION
     }
 }

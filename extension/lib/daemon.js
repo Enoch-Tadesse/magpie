@@ -38,10 +38,11 @@ export class Daemon {
             new GLib.VariantType('(ta(sh))'),
             Gio.DBusCallFlags.NONE, TIMEOUT_MS, null, this.#cancellable);
         const [token, formats] = reply.deepUnpack();
-        return {
-            token,
-            formats: formats.map(([mimeType, index]) => ({mimeType, fd: fdList.get(index)})),
-        };
+        // Not fdList.get(): that duplicates the descriptors and leaves the
+        // originals open until garbage collection, so the daemon would keep
+        // waiting for more data.
+        const fds = fdList?.steal_fds() ?? [];
+        return {token, formats: formats.map(([mimeType, index]) => ({mimeType, fd: fds[index]}))};
     }
 
     /** Reports that every format of an offer was transferred completely. */

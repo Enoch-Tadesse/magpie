@@ -12,10 +12,7 @@ use crate::{
 
 /// Runs the background service until it is told to quit.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    // GTK derives the Wayland app id from these, and the desktop recognises
-    // the windows by it.
     glib::set_prgname(Some(APP_ID));
-    gdk::set_program_class(APP_ID);
 
     tauri::Builder::default()
         .manage(State::load()?)
@@ -40,7 +37,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             commands::start_drag,
             commands::update_settings,
         ])
-        .setup(|app| Ok(start(app.handle())?))
+        .setup(|app| start(app.handle()))
         .build(tauri::generate_context!())?
         .run(|_, event| {
             // Closing the settings window must not end the service.
@@ -52,8 +49,17 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    // The Wayland app id, by which the desktop recognises the windows.
+    gdk::set_program_class(APP_ID);
     panel::create(app)?;
-    let bus = async_runtime::block_on(connect(app))?;
+    let bus = match async_runtime::block_on(connect(app)) {
+        Err(zbus::Error::NameTaken) => {
+            // Autostart and D-Bus activation may both start it at login.
+            info!("already running");
+            std::process::exit(0);
+        }
+        result => result?,
+    };
     app.manage(bus.clone());
     async_runtime::spawn(appearance::follow(app.clone(), bus.clone()));
     async_runtime::spawn(check_extension(bus));

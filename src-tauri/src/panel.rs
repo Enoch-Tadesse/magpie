@@ -1,9 +1,11 @@
 //! The panel's window. It is created once and then shown and hidden, so that
 //! it appears instantly.
 
+use gtk::prelude::WidgetExt;
 use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
+use tracing::debug;
 
 /// Label of the panel's window.
 const LABEL: &str = "panel";
@@ -39,16 +41,19 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn toggle(app: &AppHandle) -> tauri::Result<()> {
     let window = window(app)?;
-    if window.is_visible()? {
+    let visible = window.is_visible()?;
+    debug!(visible, "toggling the panel");
+    if visible {
         return window.hide();
     }
     // Lets the page go back to its initial state before it can be seen.
     window.emit("panel-shown", ())?;
     window.show()?;
-    window.set_focus()
+    window.with_webview(|webview| webview.inner().grab_focus())
 }
 
 pub fn hide(app: &AppHandle) -> tauri::Result<()> {
+    debug!("hiding the panel");
     window(app)?.hide()
 }
 
