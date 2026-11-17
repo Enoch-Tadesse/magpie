@@ -1,7 +1,7 @@
 import { api, onEvent, type Appearance } from "@/lib/api";
 
-/** Relative luminance above which dark text reads better than white. */
-const LIGHT_ACCENT = 0.42;
+/** Relative luminance above which black has more contrast than white. */
+const LIGHT_ACCENT = 0.179;
 
 function luminance(accent: string): number {
   const [red = 0, green = 0, blue = 0] = (accent.match(/\d+/g) ?? []).map((component) => {
@@ -16,7 +16,7 @@ export function applyAppearance({ dark, accent }: Appearance) {
   classList.toggle("dark", dark);
   if (accent) {
     style.setProperty("--accent-color", accent);
-    style.setProperty("--primary-foreground", luminance(accent) > LIGHT_ACCENT ? "#1b1b1f" : "#fff");
+    style.setProperty("--primary-foreground", luminance(accent) > LIGHT_ACCENT ? "#000" : "#fff");
   } else {
     style.removeProperty("--accent-color");
     style.removeProperty("--primary-foreground");

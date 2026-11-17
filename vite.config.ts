@@ -18,5 +18,5 @@ export default defineConfig({
       input: { panel: fromRoot("./panel.html"), settings: fromRoot("./settings.html") },
     },
   },
-  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], restoreMocks: true },
+  test: { environment: "jsdom", setupFiles: ["./src/test-setup.ts"], mockReset: true },
 });

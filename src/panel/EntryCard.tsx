@@ -28,7 +28,7 @@ export function EntryCard({
     <li
       onFocus={onSelect}
       className={cn(
-        "flex shrink-0 overflow-hidden rounded-lg border bg-card transition-colors",
+        "flex shrink-0 scroll-my-3 overflow-hidden rounded-lg border bg-card transition-colors",
         "has-[[data-entry]:hover]:bg-accent",
         "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring",
       )}
@@ -37,17 +37,20 @@ export function EntryCard({
         data-entry
         tabIndex={tabIndex}
         onClick={() => void api.pasteEntry(entry.id)}
-        className="min-h-19 min-w-0 flex-1 px-3 py-2.5 text-left outline-none"
+        className="min-h-19 min-w-0 flex-1 px-3 py-2.5 text-start outline-none"
       >
         {entry.kind === "text" ? (
-          <span className="line-clamp-3 font-sans text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap">
+          <span
+            dir="auto"
+            className="line-clamp-3 font-sans text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap"
+          >
             {entry.preview}
           </span>
         ) : (
           <img
             src={api.thumbnailUrl(entry.id)}
             alt={`Image, ${entry.width} by ${entry.height} pixels`}
-            className="max-h-32 max-w-full rounded-sm object-contain"
+            className="max-h-32 min-h-4 max-w-full min-w-4 rounded-sm object-contain"
           />
         )}
       </button>
@@ -58,6 +61,7 @@ export function EntryCard({
               label="Paste as text"
               icon={<ClipboardTypeIcon />}
               autoFocus
+              tabIndex={tabIndex}
               onClick={() => void api.pasteEntry(entry.id, true)}
             />
           )}
@@ -65,6 +69,7 @@ export function EntryCard({
             label="Delete"
             icon={<Trash2Icon />}
             autoFocus={entry.kind === "image"}
+            tabIndex={tabIndex}
             onClick={() => void api.removeEntry(entry.id)}
           />
         </div>
@@ -73,6 +78,7 @@ export function EntryCard({
         <Button
           variant="ghost"
           size="icon-xs"
+          className="size-7"
           tabIndex={tabIndex}
           aria-label="See more"
           title="See more"
@@ -84,13 +90,13 @@ export function EntryCard({
         <Button
           variant="ghost"
           size="icon-xs"
+          className="size-7"
           tabIndex={tabIndex}
           aria-label={entry.pinned ? "Unpin item" : "Pin item"}
           title={entry.pinned ? "Unpin item" : "Pin item"}
-          aria-pressed={entry.pinned}
           onClick={() => void api.setPinned(entry.id, !entry.pinned)}
         >
-          <PinIcon className={cn(entry.pinned && "fill-current text-primary")} />
+          <PinIcon className={cn(entry.pinned && "fill-current")} />
         </Button>
       </div>
     </li>
@@ -101,12 +107,14 @@ function Action(props: {
   label: string;
   icon: ReactNode;
   autoFocus: boolean;
+  tabIndex: number;
   onClick: () => void;
 }) {
   return (
     <Button
       variant="secondary"
       autoFocus={props.autoFocus}
+      tabIndex={props.tabIndex}
       onClick={props.onClick}
       className="h-auto w-16 flex-col gap-1 px-1 text-[11px] leading-tight whitespace-normal"
     >
