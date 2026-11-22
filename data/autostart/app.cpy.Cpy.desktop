@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cpy
+Comment=Keeps the clipboard history
+Exec=cpy daemon
+Icon=app.cpy.Cpy
+NoDisplay=true
+StartupNotify=false

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Cpy
+GenericName=Clipboard History
+Comment=Clipboard history, emoji and symbols
+Exec=cpy settings
+Icon=app.cpy.Cpy
+Categories=Utility;
+Keywords=clipboard;copy;paste;history;emoji;
+StartupNotify=false
+StartupWMClass=app.cpy.Cpy
