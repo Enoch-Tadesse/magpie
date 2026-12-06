@@ -6,19 +6,17 @@ import {
   SmileIcon,
   XIcon,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, onEvent, type PanelState } from "@/lib/api";
 
 import { ClipboardTab } from "./ClipboardTab";
+import { EmojiTab } from "./EmojiTab";
+import { KaomojiTab } from "./KaomojiTab";
 import { RecentTab } from "./RecentTab";
-
-// The symbol tables are large and most visits never look at them.
-const EmojiTab = lazy(() => import("./EmojiTab"));
-const KaomojiTab = lazy(() => import("./KaomojiTab"));
-const SymbolsTab = lazy(() => import("./SymbolsTab"));
+import { SymbolsTab } from "./SymbolsTab";
 
 const TABS: { value: string; label: string; icon: ReactNode }[] = [
   { value: "recent", label: "Recently used", icon: <ClockIcon /> },
@@ -50,7 +48,11 @@ export function Panel() {
       }),
     ];
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) void api.hidePanel();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // WebKitGTK hands unhandled keys back to the window. This one would be
+      // gone by then, and the next key press would get lost instead.
+      event.preventDefault();
+      void api.hidePanel();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -59,18 +61,25 @@ export function Panel() {
     };
   }, []);
 
+  // Tabs open on click, not through onValueChange: that fires on press, whose
+  // default action would then take focus back from the content.
   return (
     <Tabs
       key={visit}
       value={tab}
-      onValueChange={setTab}
       className="panel-surface fixed inset-4 gap-0 overflow-hidden rounded-xl border bg-background"
     >
       <header onMouseDown={dragWindow} className="relative flex items-center gap-1 px-3 pt-4 pb-2">
         <div className="absolute top-1.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-input" />
         <TabsList variant="line" className="flex-1 justify-start p-0">
           {TABS.map(({ value, label, icon }) => (
-            <TabsTrigger key={value} value={value} aria-label={label} title={label}>
+            <TabsTrigger
+              key={value}
+              value={value}
+              aria-label={label}
+              title={label}
+              onClick={() => setTab(value)}
+            >
               {icon}
             </TabsTrigger>
           ))}
@@ -94,23 +103,21 @@ export function Panel() {
           <XIcon />
         </Button>
       </header>
-      <Suspense>
-        <TabsContent value="recent" className="min-h-0">
-          <RecentTab />
-        </TabsContent>
-        <TabsContent value="emoji" className="min-h-0">
-          <EmojiTab />
-        </TabsContent>
-        <TabsContent value="kaomoji" className="min-h-0">
-          <KaomojiTab />
-        </TabsContent>
-        <TabsContent value="symbols" className="min-h-0">
-          <SymbolsTab />
-        </TabsContent>
-        <TabsContent value="clipboard" className="min-h-0">
-          {state && <ClipboardTab state={state} />}
-        </TabsContent>
-      </Suspense>
+      <TabsContent value="recent" tabIndex={-1} className="min-h-0">
+        <RecentTab />
+      </TabsContent>
+      <TabsContent value="emoji" tabIndex={-1} className="min-h-0">
+        <EmojiTab />
+      </TabsContent>
+      <TabsContent value="kaomoji" tabIndex={-1} className="min-h-0">
+        <KaomojiTab />
+      </TabsContent>
+      <TabsContent value="symbols" tabIndex={-1} className="min-h-0">
+        <SymbolsTab />
+      </TabsContent>
+      <TabsContent value="clipboard" tabIndex={-1} className="min-h-0">
+        {state && <ClipboardTab state={state} />}
+      </TabsContent>
     </Tabs>
   );
 }

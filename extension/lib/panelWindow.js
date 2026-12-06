@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -33,13 +34,20 @@ export class PanelWindow {
 
         global.display.connectObject(
             'window-created', (_display, window) => this.#watch(window),
-            'notify::focus-window', () => this.#dismissIfUnfocused(),
-            'workspace-switched', () => this.#dismiss(), this);
-        // Shell menus take the keyboard without changing the focused window.
-        global.stage.connectObject('notify::key-focus', () => {
-            if (global.stage.key_focus)
-                this.#dismiss();
-        }, this);
+            'notify::focus-window', () => this.#dismissIfUnfocused(), this);
+        global.workspace_manager.connectObject('workspace-switched', () => this.#dismiss(), this);
+        global.stage.connectObject(
+            // Shell menus take the keyboard without changing the focused window.
+            'notify::key-focus', () => {
+                if (global.stage.key_focus)
+                    this.#dismiss();
+            },
+            // Neither does a click on the desktop background or the top bar.
+            'captured-event', (_stage, event) => {
+                if (this.#window && this.#isPressOutside(event))
+                    this.#dismiss();
+                return Clutter.EVENT_PROPAGATE;
+            }, this);
         Main.overview.connectObject('showing', () => this.#dismiss(), this);
     }
 
@@ -76,6 +84,7 @@ export class PanelWindow {
         this.#window?.disconnectObject(this);
         this.#setTarget(null);
         global.display.disconnectObject(this);
+        global.workspace_manager.disconnectObject(this);
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
     }
@@ -160,6 +169,15 @@ export class PanelWindow {
         // While it is being mapped the panel does not have the focus yet.
         if (this.#window?.get_compositor_private()?.visible && !this.#window.has_focus())
             this.#dismiss();
+    }
+
+    #isPressOutside(event) {
+        const type = event.type();
+        if (type !== Clutter.EventType.BUTTON_PRESS && type !== Clutter.EventType.TOUCH_BEGIN)
+            return false;
+        const actor = global.stage.get_event_actor(event);
+        return !this.#window.get_compositor_private()?.contains(actor) &&
+            !Main.layoutManager.keyboardBox.contains(actor);
     }
 
     #dismiss() {

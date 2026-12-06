@@ -36,8 +36,8 @@ fn failed(error: impl std::fmt::Display) -> fdo::Error {
 #[interface(name = "app.cpy.Cpy1")]
 impl Service {
     /// Opens the panel, or closes it if it is open.
-    fn toggle(&self) -> fdo::Result<()> {
-        panel::toggle(&self.app).map_err(failed)
+    async fn toggle(&self) -> fdo::Result<()> {
+        panel::toggle(&self.app).await.map_err(failed)
     }
 
     /// Closes the panel.

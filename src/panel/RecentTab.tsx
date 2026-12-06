@@ -12,8 +12,10 @@ import { api } from "@/lib/api";
 
 import { SymbolList, SymbolSection } from "./SymbolGrid";
 
+const graphemes = new Intl.Segmenter();
+
 /** Longer texts are kaomoji and need more room. */
-const isWide = (text: string) => [...text].length > 2 && !/\p{Emoji_Presentation}/u.test(text);
+const isWide = (text: string) => [...graphemes.segment(text)].length > 2;
 
 export function RecentTab() {
   const [recent, setRecent] = useState<string[]>();
@@ -37,11 +39,9 @@ export function RecentTab() {
   const symbols = items.filter(({ text }) => !isWide(text));
   const kaomoji = items.filter(({ text }) => isWide(text));
   return (
-    <div className="flex h-full flex-col">
-      <SymbolList>
-        {symbols.length > 0 && <SymbolSection title="Recently used" items={symbols} />}
-        {kaomoji.length > 0 && <SymbolSection title="Recent kaomoji" items={kaomoji} wide />}
-      </SymbolList>
-    </div>
+    <SymbolList>
+      {symbols.length > 0 && <SymbolSection title="Recently used" items={symbols} />}
+      {kaomoji.length > 0 && <SymbolSection title="Recent kaomoji" items={kaomoji} wide />}
+    </SymbolList>
   );
 }

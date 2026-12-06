@@ -29,7 +29,7 @@ export function searchEmoji(query: string): Emoji[] {
   });
 }
 
-export default function EmojiTab() {
+export function EmojiTab() {
   const [query, setQuery] = useState("");
   const [skinTone, setSkinTone] = useState(0);
   const search = useDeferredValue(query.trim());
@@ -47,39 +47,40 @@ export default function EmojiTab() {
   });
 
   return (
-    <div className="flex h-full flex-col">
-      <label className="mx-3 mt-1 flex h-9 items-center gap-2 rounded-md border border-input bg-card px-2.5 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
-        <SearchIcon className="size-4 text-muted-foreground" />
-        <input
-          autoFocus
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search emoji"
-          aria-label="Search emoji"
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none select-text placeholder:text-muted-foreground"
-        />
-      </label>
-      <SymbolList>
-        {results ? (
-          <SymbolSection
-            title={results.length > 0 ? "Results" : `No emoji match "${search}"`}
-            items={results.map(toItem)}
+    <SymbolList
+      header={
+        <label className="mx-3 mt-1 flex h-9 items-center gap-2 rounded-md border border-input bg-card px-2.5 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
+          <SearchIcon className="size-4 text-muted-foreground" />
+          <input
+            autoFocus
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search emoji"
+            aria-label="Search emoji"
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none select-text placeholder:text-muted-foreground"
           />
-        ) : (
-          CATEGORIES.map(({ name, emojis }) => (
-            <SymbolSection
-              key={name}
-              title={name}
-              items={emojis.map(toItem)}
-              action={
-                name === PEOPLE && <SkinTones value={skinTone} onChange={changeSkinTone} />
-              }
-            />
-          ))
-        )}
-      </SymbolList>
-    </div>
+        </label>
+      }
+    >
+      {results ? (
+        <SymbolSection
+          title={results.length > 0 ? "Results" : `No emoji match "${search}"`}
+          items={results.map(toItem)}
+        />
+      ) : (
+        CATEGORIES.map(({ name, emojis }) => (
+          <SymbolSection
+            key={name}
+            title={name}
+            items={emojis.map(toItem)}
+            action={
+              name === PEOPLE && <SkinTones value={skinTone} onChange={changeSkinTone} />
+            }
+          />
+        ))
+      )}
+    </SymbolList>
   );
 }
 

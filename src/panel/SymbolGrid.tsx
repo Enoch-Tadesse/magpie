@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -14,11 +14,24 @@ function insert(text: string) {
   void api.insertText(text);
 }
 
+interface SymbolListProps {
+  /** Stays in place above the scrolling sections. */
+  header?: ReactNode;
+  children: ReactNode;
+}
+
 /** A scrolling list of sections whose symbols are reachable by arrow keys. */
-export function SymbolList({ children }: { children: ReactNode }) {
+export function SymbolList({ header, children }: SymbolListProps) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Unless a control in the header has already taken it.
+    if (list.current?.contains(document.activeElement)) return;
+    list.current?.querySelector<HTMLElement>("[data-symbol]")?.focus();
+  }, []);
   return (
-    <div onKeyDown={moveFocus} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-      {children}
+    <div ref={list} onKeyDown={moveFocus} className="flex h-full flex-col">
+      {header}
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{children}</div>
     </div>
   );
 }
@@ -40,10 +53,12 @@ export function SymbolSection({ title, items, wide = false, action }: SymbolSect
         {action}
       </div>
       <div className={cn("grid", wide ? "grid-cols-2 gap-1.5" : "grid-cols-8")}>
-        {items.map(({ text, label }) => (
+        {items.map(({ text, label }, index) => (
           <button
             key={text}
             data-symbol
+            // Tab moves between sections; arrows move between symbols.
+            tabIndex={index === 0 ? 0 : -1}
             title={label}
             aria-label={label}
             onClick={() => insert(text)}
@@ -61,9 +76,9 @@ export function SymbolSection({ title, items, wide = false, action }: SymbolSect
 }
 
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
+  if (event.defaultPrevented) return;
   const symbols = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-symbol]")];
   const index = symbols.findIndex((symbol) => symbol === document.activeElement);
-  if (index < 0) return;
   const target = findTarget(symbols, index, event.key);
   if (target) {
     target.focus();
@@ -72,6 +87,7 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
 }
 
 function findTarget(symbols: HTMLElement[], index: number, key: string) {
+  if (index < 0) return key === "ArrowDown" ? symbols[0] : undefined;
   switch (key) {
     case "ArrowRight":
       return symbols[index + 1];

@@ -5,7 +5,7 @@
 use cpy_core::{Clip, EntryId};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State as Managed, async_runtime::channel};
-use tracing::warn;
+use tracing::{debug, warn};
 
 use crate::{
     appearance::{self, Appearance},
@@ -43,8 +43,10 @@ impl Serialize for Error {
     }
 }
 
+/// What the panel shows. Its page asks for this once it has loaded.
 #[tauri::command]
-pub fn panel_state(state: Managed<'_, State>) -> PanelState {
+pub fn panel_state(state: Managed<'_, State>, page: Managed<'_, panel::Page>) -> PanelState {
+    page.loaded();
     state.panel()
 }
 
@@ -57,6 +59,7 @@ pub async fn paste_entry(
     id: EntryId,
     plain: bool,
 ) -> Result {
+    debug!(%id, plain, "pasting an entry");
     let mut clip = state.history().clip(id)?;
     if plain {
         clip = Clip { text: clip.text, ..Clip::default() };

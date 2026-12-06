@@ -25,7 +25,8 @@
   --destructive: oklch(0.55 0.21 27);
   --border: oklch(0.89 0.007 260);
   --input: oklch(0.85 0.009 260);
-  --ring: var(--accent-color);
+  /* Any accent colour has to stand out from the background. */
+  --ring: color-mix(in oklab, var(--accent-color) 65%, var(--foreground));
 }
 
 .dark {

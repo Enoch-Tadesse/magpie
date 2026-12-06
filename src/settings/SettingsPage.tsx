@@ -9,6 +9,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
+  FieldTitle,
 } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -85,9 +86,7 @@ export function SettingsPage() {
         </Field>
         <FieldSeparator />
         <Field orientation="horizontal">
-          <FieldContent>
-            <FieldLabel id="theme">Theme</FieldLabel>
-          </FieldContent>
+          <FieldTitle id="theme">Theme</FieldTitle>
           <ToggleGroup
             type="single"
             variant="outline"
@@ -104,10 +103,12 @@ export function SettingsPage() {
         <Field orientation="horizontal">
           <FieldContent>
             <FieldLabel htmlFor="clear">Clear clipboard data</FieldLabel>
-            <FieldDescription>Deletes everything except pinned items.</FieldDescription>
+            <FieldDescription role="status">
+              {cleared ? "Cleared. Pinned items were kept." : "Deletes everything except pinned items."}
+            </FieldDescription>
           </FieldContent>
-          <Button id="clear" variant="outline" disabled={cleared} onClick={() => void clear()}>
-            {cleared ? "Cleared" : "Clear"}
+          <Button id="clear" variant="outline" onClick={() => void clear()}>
+            Clear
           </Button>
         </Field>
       </FieldGroup>

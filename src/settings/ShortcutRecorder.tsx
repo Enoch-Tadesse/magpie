@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -11,20 +11,33 @@ interface ShortcutRecorderProps {
   onChange: (accelerator: string) => void;
 }
 
+const isSuper = ({ code }: KeyboardEvent) => /^(?:Meta|OS)(?:Left|Right)$/.test(code);
+
 /** Shows the shortcut; click it, then press the new one. */
 export function ShortcutRecorder({ id, accelerator, onChange }: ShortcutRecorderProps) {
   const [recording, setRecording] = useState(false);
+  // WebKitGTK reports the Super key itself but never sets `metaKey` for it.
+  const superHeld = useRef(false);
+  const keys = acceleratorKeys(accelerator);
+
+  function stop() {
+    setRecording(false);
+    superHeld.current = false;
+  }
 
   function record(event: KeyboardEvent) {
     if (!recording) return;
     event.preventDefault();
+    if (isSuper(event)) superHeld.current = true;
     if (event.key === "Escape") {
-      setRecording(false);
+      stop();
       return;
     }
-    const recorded = toAccelerator(event.nativeEvent);
+    const { key, code, ctrlKey, altKey, shiftKey } = event;
+    const metaKey = event.metaKey || superHeld.current;
+    const recorded = toAccelerator({ key, code, metaKey, ctrlKey, altKey, shiftKey });
     if (recorded) {
-      setRecording(false);
+      stop();
       onChange(recorded);
     }
   }
@@ -33,16 +46,20 @@ export function ShortcutRecorder({ id, accelerator, onChange }: ShortcutRecorder
     <Button
       id={id}
       variant="outline"
+      aria-label={`Shortcut: ${recording ? "press keys" : keys.join(" ")}`}
       onClick={() => setRecording(true)}
-      onBlur={() => setRecording(false)}
+      onBlur={stop}
       onKeyDown={record}
+      onKeyUp={(event) => {
+        if (isSuper(event)) superHeld.current = false;
+      }}
       className="min-w-36"
     >
       {recording ? (
         "Press keys…"
       ) : (
         <KbdGroup>
-          {acceleratorKeys(accelerator).map((key) => (
+          {keys.map((key) => (
             <Kbd key={key}>{key}</Kbd>
           ))}
         </KbdGroup>

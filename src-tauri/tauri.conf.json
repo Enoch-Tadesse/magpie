@@ -19,6 +19,28 @@
     "targets": ["deb", "rpm"],
     "category": "Utility",
     "shortDescription": "Clipboard history panel",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png"],
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "linux": {
+      "deb": {
+        "desktopTemplate": "../data/app.cpy.Cpy.desktop",
+        "files": {
+          "/etc/xdg/autostart/app.cpy.Cpy.desktop": "../data/autostart/app.cpy.Cpy.desktop",
+          "/usr/share/dbus-1/services/app.cpy.Cpy.service": "../data/app.cpy.Cpy.service",
+          "/usr/share/gnome-shell/extensions/cpy@cpy.app": "../target/package/extension",
+          "/usr/share/icons/hicolor/scalable/apps/app.cpy.Cpy.svg": "../data/app.cpy.Cpy.svg"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "../data/app.cpy.Cpy.desktop",
+        "files": {
+          "/etc/xdg/autostart/app.cpy.Cpy.desktop": "../data/autostart/app.cpy.Cpy.desktop",
+          "/usr/share/dbus-1/services/app.cpy.Cpy.service": "../data/app.cpy.Cpy.service",
+          "/usr/share/gnome-shell/extensions/cpy@cpy.app": "../target/package/extension",
+          "/usr/share/icons/hicolor/scalable/apps/app.cpy.Cpy.svg": "../data/app.cpy.Cpy.svg"
+        }
+      }
+    }
   }
 }

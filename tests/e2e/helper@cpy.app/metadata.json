@@ -1,0 +1,6 @@
+{
+  "uuid": "helper@cpy.app",
+  "name": "Cpy test helper",
+  "description": "Lets the end-to-end tests control the isolated shell they run in. Never install this.",
+  "shell-version": ["50"]
+}
