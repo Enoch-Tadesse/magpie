@@ -63,7 +63,7 @@ export function SymbolSection({ title, items, wide = false, action }: SymbolSect
             aria-label={label}
             onClick={() => insert(text)}
             className={cn(
-              "flex items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+              "flex items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               wide ? "h-10 truncate border bg-card px-1 text-[13px]" : "aspect-square text-xl",
             )}
           >

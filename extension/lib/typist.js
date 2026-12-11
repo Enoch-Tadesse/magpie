@@ -32,6 +32,8 @@ const FOCUS_TIMEOUT_MS = 1000;
 const MODIFIER_TIMEOUT_MS = 500;
 /** Time for an application to act on input before the focus moves away. */
 const REACTION_MS = 50;
+/** Time for Mutter to deliver committed text. */
+const COMMIT_MS = 20;
 /** Time for an application to fetch the clipboard after Ctrl+V. */
 const PASTE_MS = 250;
 
@@ -39,6 +41,7 @@ const PASTE_MS = 250;
 export class Typist {
     #timers;
     #watcher;
+    #clipboardRestored = Promise.resolve();
     #keyboard = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
 
@@ -54,7 +57,9 @@ export class Typist {
     }
 
     /**
-     * Types `text` into `window`, leaving the clipboard as it was.
+     * Types `text` into `window`, leaving the clipboard as it was. Returns as
+     * soon as the focus may move on: until then, keys the user presses to pick
+     * the next symbol go to the wrong window.
      *
      * @param {Meta.Window} window - the receiving window
      * @param {string} text - what to type
@@ -67,10 +72,9 @@ export class Typist {
         // applications and some Wayland ones never provide it.
         const hasTextInput = () => Main.inputMethod.currentFocus !== null;
         if (window.get_client_type() === Meta.WindowClientType.WAYLAND) {
-            await this.#timers.sleep(REACTION_MS);
-            if (hasTextInput()) {
+            if (await this.#timers.until(hasTextInput, REACTION_MS)) {
                 Main.inputMethod.commit(text);
-                await this.#timers.sleep(REACTION_MS);
+                await this.#timers.sleep(COMMIT_MS);
                 return;
             }
         }
@@ -94,13 +98,18 @@ export class Typist {
     }
 
     async #insertWithClipboard(window, text) {
-        await this.#watcher.withoutRecording(async () => {
-            const previous = await this.#readClipboard();
-            this.#setClipboard('text/plain;charset=utf-8', new TextEncoder().encode(text));
-            this.#pressPaste(window);
-            await this.#timers.sleep(PASTE_MS);
-            if (previous)
-                this.#setClipboard(previous.mimeType, previous.data);
+        await this.#clipboardRestored;
+        await new Promise(resolve => {
+            this.#clipboardRestored = this.#watcher.withoutRecording(async () => {
+                const previous = await this.#readClipboard();
+                this.#setClipboard('text/plain;charset=utf-8', new TextEncoder().encode(text));
+                this.#pressPaste(window);
+                resolve(this.#timers.sleep(REACTION_MS));
+                await this.#timers.sleep(PASTE_MS);
+                // Unless the user has chosen an entry from the history since.
+                if (previous && !this.#watcher.holdsOwnSelection)
+                    this.#setClipboard(previous.mimeType, previous.data);
+            });
         });
     }
 

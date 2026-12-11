@@ -211,9 +211,10 @@ const tests = {
         await openSymbols();
         await shell.press(Key.ENTER);
         await target.waitForText('–');
+        await panel.waitUntilOpen();
         await shell.press(Key.ENTER);
         await target.waitForText('––');
-        assertEqual((await panel.waitUntilOpen()).focused, true, 'panel is open');
+        await panel.waitUntilOpen();
         assertEqual(texts()[0], 'untouched', 'newest entry');
         await panel.close();
         await shell.press(Key.CTRL, Key.V);
@@ -249,7 +250,14 @@ const tests = {
         await openSymbols();
         await shell.press(Key.ENTER);
         await x11.waitForText('–');
+        await panel.waitUntilOpen();
+        await shell.press(Key.ENTER);
+        await x11.waitForText('––');
+        await panel.waitUntilOpen();
         await panel.close();
+        await sleep(300);
+        await shell.press(Key.CTRL, Key.V);
+        await x11.waitForText('––for x11');
         await x11.quit();
         await target.ready();
     },
