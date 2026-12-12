@@ -5,7 +5,7 @@ SHELL := bash
 CARGO := source scripts/env.sh && cargo
 
 .PHONY: build frontend install uninstall package \
-	check check-rust check-frontend check-extension check-scripts
+	check check-rust check-frontend check-extension check-scripts e2e
 
 build: frontend
 	$(CARGO) build --release -p cpy --features tauri/custom-protocol
@@ -46,11 +46,21 @@ check-frontend: node_modules/.package-lock.json
 	npm test
 
 check-extension: node_modules/.package-lock.json
-	npx eslint --config scripts/eslint-extension.config.js extension scripts/set-extension.js
+	npx eslint --config scripts/eslint-extension.config.js extension scripts/set-extension.js tests/e2e
 	glib-compile-schemas --strict --dry-run extension/schemas
 
 check-scripts:
-	for script in scripts/*.sh; do bash -n "$$script"; done
-	! command -v shellcheck >/dev/null || shellcheck -x -P SCRIPTDIR scripts/*.sh
+	for script in scripts/*.sh tests/e2e/*.sh; do bash -n "$$script"; done
+	! command -v shellcheck >/dev/null || shellcheck -x -P SCRIPTDIR scripts/*.sh tests/e2e/*.sh
 	! command -v desktop-file-validate >/dev/null || \
 		desktop-file-validate data/app.cpy.Cpy.desktop data/autostart/app.cpy.Cpy.desktop
+
+# Needs GNOME Shell. Runs parts of the suite in parallel, each in a headless
+# session of its own. ONLY=part-of-a-name selects tests.
+E2E_SHARDS := 1 2 3
+e2e: frontend
+	$(CARGO) build -p cpy --features tauri/custom-protocol
+	$(MAKE) --no-print-directory --output-sync -k -j $(E2E_SHARDS:%=e2e-shard-%)
+
+e2e-shard-%:
+	tests/e2e/session.sh gjs -m "$$PWD/tests/e2e/run.js" --shard=$*/$(words $(E2E_SHARDS)) $(if $(ONLY),"$(ONLY)")

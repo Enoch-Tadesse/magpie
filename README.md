@@ -1,6 +1,6 @@
 # Cpy
 
-A clipboard history panel for GNOME that works like <kbd>Win</kbd>+<kbd>V</kbd>
+A clipboard history panel for Linux that works like <kbd>Win</kbd>+<kbd>V</kbd>
 in Windows 11. Press <kbd>Super</kbd>+<kbd>V</kbd>, pick something you copied
 earlier, and it is pasted into the window you were using.
 
@@ -25,11 +25,24 @@ Different:
 
 ## Requirements
 
-Cpy needs GNOME 50. It has been tested on GNOME 50 on Wayland (Ubuntu 26.04)
-and nowhere else. GNOME does not let ordinary programs watch the clipboard,
-set global shortcuts or paste into other windows, so a GNOME Shell extension
-does that. Without the extension nothing is recorded; other desktops are not
-supported yet.
+Cpy is made for **GNOME 50**, where everything above works. GNOME does not let
+ordinary programs watch the clipboard, set global shortcuts or paste into other
+windows, so a GNOME Shell extension does that.
+
+Other desktops work with limits, because Cpy can only use what they offer:
+
+| | Records | Pastes | Panel opens at |
+|---|---|---|---|
+| GNOME 50 with the extension | yes | yes | the text caret |
+| Sway and others with `ext-` or `wlr-data-control` | yes | yes | where the compositor puts it |
+| KDE Plasma on Wayland | yes | press <kbd>Ctrl</kbd>+<kbd>V</kbd> yourself | where the compositor puts it |
+| X11 | yes | yes | the bottom right corner |
+
+On these, bind a key to `cpy toggle` in the desktop's settings. Inserting an
+emoji there replaces the clipboard and closes the panel.
+
+Tested: GNOME 50 (Ubuntu 26.04), Sway 1.11, and X11 with Openbox. KDE Plasma,
+Hyprland and COSMIC should work as described but have not been tried.
 
 ## Install from source
 
@@ -79,7 +92,9 @@ its top edge moves it. Terminals receive <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V
 **To change the shortcut**, open Cpy from the app grid (or the gear in the
 panel), click the shortcut and press the new keys. GNOME uses
 <kbd>Super</kbd>+<kbd>V</kbd> for its notification list; Cpy takes it over only
-while the extension runs and does not change GNOME's settings.
+while the extension runs and does not change GNOME's settings. Other shortcuts
+that GNOME uses itself do not reach the settings window; free them in GNOME's
+settings first.
 
 The `cpy` command has `cpy toggle` to open the panel and `cpy settings`.
 
@@ -100,6 +115,7 @@ The `cpy` command has `cpy toggle` to open the panel and `cpy settings`.
   the shortcut, places the panel and sends the paste keystroke.
 - `src-tauri/`: the `cpy` program. Its daemon (Rust, Tauri) stores the history
   and shows the windows. It starts at login, or when the extension calls it.
+  Its `platform` module replaces the extension on other desktops.
 - `crates/cpy-core/`: the history's rules and storage, independent of any
   desktop.
 - `src/`: the panel and the settings window (React).
@@ -114,6 +130,7 @@ explains the design.
     make check-rust        # rustfmt, clippy, cargo test
     make check-extension   # eslint and the settings schema
     make check-scripts     # install scripts and desktop entries
+    make e2e               # the whole program in a headless GNOME session
 
 After changing the extension, run `make install` and log out and in.
 

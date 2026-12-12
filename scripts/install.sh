@@ -72,7 +72,9 @@ MESSAGE
 else
     cat <<MESSAGE
 
-GNOME was not found, so the extension was not enabled. See "Requirements" in
-README.md for what works without it.
+GNOME was not found, so the extension was not enabled. Bind a key to
+    $binary_path toggle
+in your desktop's settings, and log out and back in once. See "Requirements" in
+README.md for what works on other desktops.
 MESSAGE
 fi
