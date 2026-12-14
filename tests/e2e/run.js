@@ -277,7 +277,9 @@ const tests = {
         await waitFor('it is closed', async () => !await trayOpen());
 
         await shell.eval(`Main.extensionManager.enableExtension('cpy@cpy.app')`);
-        await sleep(300);
+        // GNOME also restarts other extensions, which may take the focus.
+        await sleep(1000);
+        await shell.activate('Editor');
         await panel.open();
     },
 
