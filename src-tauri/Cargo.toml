@@ -20,7 +20,7 @@ gtk = "0.18"
 rustix = { version = "1", features = ["event", "fs"] }
 serde.workspace = true
 serde_json.workspace = true
-tauri = "2"
+tauri = { version = "2", features = [] }
 thiserror.workspace = true
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 tracing.workspace = true
@@ -33,7 +33,7 @@ x11rb = { version = "0.13", features = ["xfixes", "xtest"] }
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dev-dependencies]
 tempfile.workspace = true
