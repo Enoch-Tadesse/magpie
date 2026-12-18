@@ -34,6 +34,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
             commands::set_shortcut,
             commands::settings,
             commands::shortcut,
+            commands::show_settings,
             commands::start_drag,
             commands::update_settings,
         ])

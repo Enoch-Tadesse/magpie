@@ -145,8 +145,13 @@ pub fn recent_symbols(state: Managed<'_, State>) -> Vec<String> {
 
 #[tauri::command]
 pub async fn open_settings(app: AppHandle) -> Result {
-    panel::hide(&app)?;
     Ok(settings_window::open(&app)?)
+}
+
+/// Shows the settings window. Its page calls this once it has something to show.
+#[tauri::command]
+pub fn show_settings(app: AppHandle) -> Result {
+    Ok(settings_window::show(&app)?)
 }
 
 #[tauri::command]

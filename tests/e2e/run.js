@@ -205,6 +205,20 @@ const tests = {
         assertEqual(moved && [moved.x - x > 40, moved.y - y > 40], [true, true], 'moved');
     },
 
+    async 'the settings replace the panel'() {
+        const visible = title => shell.eval(`global.display.list_all_windows().some(
+            w => w.get_title() === '${title}' && w.get_compositor_private()?.visible)`);
+        const {x, y} = await panel.open();
+        await shell.eval(`testInput.click(${x + 323}, ${y + 45})`);
+        await waitFor('the settings are open', () => visible('Cpy Settings'));
+        await panel.waitUntilClosed();
+        await waitFor('they have the focus',
+            async () => await shell.focusedWindow() === 'Cpy Settings');
+        await shell.eval(`global.display.focus_window.delete(global.get_current_time())`);
+        await waitFor('they are closed', async () => !await visible('Cpy Settings'));
+        await shell.activate('Editor');
+    },
+
     async 'inserting symbols keeps the panel open and the clipboard intact'() {
         await target.copyText('untouched');
         await panel.open();

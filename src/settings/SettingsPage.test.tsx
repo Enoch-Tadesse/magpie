@@ -15,6 +15,13 @@ async function openSettings() {
 
 const recorder = (keys: string) => screen.getByRole("button", { name: `Shortcut: ${keys}` });
 
+it("has the window shown once there is something to see", async () => {
+  render(<SettingsPage />);
+  expect(api.showSettings).not.toHaveBeenCalled();
+  await screen.findByRole("switch", { name: "Clipboard history" });
+  expect(api.showSettings).toHaveBeenCalledOnce();
+});
+
 describe("the shortcut", () => {
   it("is replaced by the next key combination", async () => {
     const user = await openSettings();

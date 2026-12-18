@@ -24,7 +24,7 @@ const PREFER_DARK: u32 = 1;
 /// How the windows should look.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Appearance {
-    dark: bool,
+    pub dark: bool,
     accent: Option<String>,
 }
 

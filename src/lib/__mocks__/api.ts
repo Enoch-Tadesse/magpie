@@ -55,6 +55,7 @@ export const api: typeof real.api = {
   insertText: vi.fn(async () => {}),
   recentSymbols: vi.fn(async () => []),
   openSettings: vi.fn(async () => {}),
+  showSettings: vi.fn(async () => {}),
   settings: vi.fn(async () => settings),
   updateSettings: vi.fn(async (changed) => {
     settings = changed;

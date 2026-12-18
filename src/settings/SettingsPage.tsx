@@ -29,6 +29,11 @@ export function SettingsPage() {
     return onEvent("settings-changed", setSettings);
   }, []);
 
+  const loaded = settings !== undefined && shortcut !== undefined;
+  useEffect(() => {
+    if (loaded) void api.showSettings();
+  }, [loaded]);
+
   if (!settings || !shortcut) return null;
 
   const change = (changes: Partial<Settings>) =>

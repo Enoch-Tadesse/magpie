@@ -55,6 +55,7 @@ export const api = {
   insertText: (text: string) => invoke<void>("insert_text", { text }),
   recentSymbols: () => invoke<string[]>("recent_symbols"),
   openSettings: () => invoke<void>("open_settings"),
+  showSettings: () => invoke<void>("show_settings"),
   settings: () => invoke<Settings>("settings"),
   updateSettings: (settings: Settings) => invoke<void>("update_settings", { settings }),
   appearance: () => invoke<Appearance>("appearance"),
