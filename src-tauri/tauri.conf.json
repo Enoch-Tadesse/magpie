@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "cpy",
-  "identifier": "app.cpy.Cpy",
+  "productName": "magpie",
+  "identifier": "app.magpie.Magpie",
   "build": {
     "devUrl": "http://localhost:1420",
     "frontendDist": "../dist",
@@ -11,7 +11,7 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' cpy-thumbnail:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' magpie-thumbnail:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {
@@ -24,21 +24,21 @@
     "licenseFile": "../LICENSE",
     "linux": {
       "deb": {
-        "desktopTemplate": "../data/app.cpy.Cpy.desktop",
+        "desktopTemplate": "../data/app.magpie.Magpie.desktop",
         "files": {
-          "/etc/xdg/autostart/app.cpy.Cpy.desktop": "../data/autostart/app.cpy.Cpy.desktop",
-          "/usr/share/dbus-1/services/app.cpy.Cpy.service": "../data/app.cpy.Cpy.service",
-          "/usr/share/gnome-shell/extensions/cpy@cpy.app": "../target/package/extension",
-          "/usr/share/icons/hicolor/scalable/apps/app.cpy.Cpy.svg": "../data/app.cpy.Cpy.svg"
+          "/etc/xdg/autostart/app.magpie.Magpie.desktop": "../data/autostart/app.magpie.Magpie.desktop",
+          "/usr/share/dbus-1/services/app.magpie.Magpie.service": "../data/app.magpie.Magpie.service",
+          "/usr/share/gnome-shell/extensions/magpie@magpie.app": "../target/package/extension",
+          "/usr/share/icons/hicolor/scalable/apps/app.magpie.Magpie.svg": "../data/app.magpie.Magpie.svg"
         }
       },
       "rpm": {
-        "desktopTemplate": "../data/app.cpy.Cpy.desktop",
+        "desktopTemplate": "../data/app.magpie.Magpie.desktop",
         "files": {
-          "/etc/xdg/autostart/app.cpy.Cpy.desktop": "../data/autostart/app.cpy.Cpy.desktop",
-          "/usr/share/dbus-1/services/app.cpy.Cpy.service": "../data/app.cpy.Cpy.service",
-          "/usr/share/gnome-shell/extensions/cpy@cpy.app": "../target/package/extension",
-          "/usr/share/icons/hicolor/scalable/apps/app.cpy.Cpy.svg": "../data/app.cpy.Cpy.svg"
+          "/etc/xdg/autostart/app.magpie.Magpie.desktop": "../data/autostart/app.magpie.Magpie.desktop",
+          "/usr/share/dbus-1/services/app.magpie.Magpie.service": "../data/app.magpie.Magpie.service",
+          "/usr/share/gnome-shell/extensions/magpie@magpie.app": "../target/package/extension",
+          "/usr/share/icons/hicolor/scalable/apps/app.magpie.Magpie.svg": "../data/app.magpie.Magpie.svg"
         }
       }
     }

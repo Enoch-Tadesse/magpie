@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.cpy" path="/org/gnome/shell/extensions/cpy/">
+  <schema id="org.gnome.shell.extensions.magpie" path="/org/gnome/shell/extensions/magpie/">
     <key name="toggle-panel" type="as">
       <default>['&lt;Super&gt;v']</default>
       <summary>Shortcut that opens the clipboard history</summary>

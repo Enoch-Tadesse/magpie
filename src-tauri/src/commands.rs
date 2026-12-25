@@ -2,7 +2,7 @@
 
 #![expect(clippy::needless_pass_by_value, reason = "Tauri passes command arguments by value")]
 
-use cpy_core::{Clip, EntryId};
+use magpie_core::{Clip, EntryId};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State as Managed, async_runtime::channel};
 use tracing::{debug, warn};
@@ -23,7 +23,7 @@ type Result<T = ()> = std::result::Result<T, Error>;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error(transparent)]
-    History(#[from] cpy_core::Error),
+    History(#[from] magpie_core::Error),
     #[error(transparent)]
     Window(#[from] tauri::Error),
     #[error("cannot save settings: {0}")]
@@ -173,7 +173,7 @@ pub fn appearance(app: AppHandle) -> Appearance {
     appearance::current(&app)
 }
 
-/// The panel's shortcut, if this desktop lets Cpy manage it.
+/// The panel's shortcut, if this desktop lets Magpie manage it.
 #[derive(Debug, Serialize)]
 pub struct Shortcut {
     accelerator: Option<String>,
@@ -189,7 +189,7 @@ pub async fn set_shortcut(platform: Managed<'_, Platform>, accelerator: String) 
     Ok(platform.set_shortcut(&accelerator).await?)
 }
 
-/// Serves thumbnails as `cpy-thumbnail://localhost/<id>`.
+/// Serves thumbnails as `magpie-thumbnail://localhost/<id>`.
 pub fn thumbnail(app: &AppHandle, path: &str) -> tauri::http::Response<Vec<u8>> {
     use tauri::http::{Response, StatusCode, header};
 

@@ -33,7 +33,7 @@ pub enum Focus {
     App(String),
 }
 
-/// A keyboard Cpy can press keys on.
+/// A keyboard Magpie can press keys on.
 pub trait Keyboard: Send {
     fn focus(&mut self) -> Result<Focus>;
 

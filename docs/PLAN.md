@@ -1,4 +1,4 @@
-# Cpy: implementation plan
+# Magpie: implementation plan
 
 Goal: a Linux clipboard history that looks and behaves like the Windows 11
 <kbd>Win</kbd>+<kbd>V</kbd> panel, with a configurable shortcut.
@@ -13,7 +13,7 @@ Goal: a Linux clipboard history that looks and behaves like the Windows 11
 
 ## Architecture
 
-    GNOME Shell extension (GJS)            cpy daemon (Rust, Tauri 2)
+    GNOME Shell extension (GJS)            magpie daemon (Rust, Tauri 2)
     ---------------------------            ------------------------------
     clipboard watcher   -- Offer() ----->  picks formats, returns pipes
                         -- Commit() ---->  filter, dedupe, history store
@@ -23,7 +23,7 @@ Goal: a Linux clipboard history that looks and behaves like the Windows 11
     key injection       <-- Paste() -----  owns the clipboard on selection
     emoji insertion     <-- InsertText()
 
-The daemon is `app.cpy.Cpy` on the session bus, the extension `app.cpy.Shell`.
+The daemon is `app.magpie.Magpie` on the session bus, the extension `app.magpie.Shell`.
 History contents are never readable over D-Bus.
 
 ## Design decisions
@@ -71,12 +71,12 @@ Without the extension the daemon's `platform` module does the work itself:
 - The panel closes when it loses the focus, except while it is dragged. X11
   takes the focus away as soon as the shortcut is pressed, so a `toggle` just
   after that does not open the panel again.
-- The user binds the shortcut to `cpy toggle` in the desktop's settings, and
+- The user binds the shortcut to `magpie toggle` in the desktop's settings, and
   the daemon has to be started at login.
 
 ## Behaviour to match
 
-| Windows 11 | Cpy |
+| Windows 11 | Magpie |
 |---|---|
 | 25 entries, oldest unpinned dropped first | same |
 | Text, HTML and images; files not recorded | same |

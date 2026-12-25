@@ -46,7 +46,7 @@ pub fn watch(recorder: Recorder) -> Result {
     }
 
     let mut watcher = Watcher { recorder, selection: None, changed: false, finished: false };
-    // The compositor first reports what was copied before Cpy started.
+    // The compositor first reports what was copied before Magpie started.
     queue.roundtrip(&mut watcher)?;
     watcher.changed = false;
 

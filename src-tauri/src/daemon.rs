@@ -17,7 +17,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     tauri::Builder::default()
         .manage(State::load()?)
         .manage(appearance::Desktop::default())
-        .register_uri_scheme_protocol("cpy-thumbnail", |context, request| {
+        .register_uri_scheme_protocol("magpie-thumbnail", |context, request| {
             commands::thumbnail(context.app_handle(), request.uri().path())
         })
         .invoke_handler(tauri::generate_handler![

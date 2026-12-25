@@ -1,6 +1,6 @@
 [package]
-name = "cpy-core"
-description = "Clipboard history model, retention rules and storage for Cpy"
+name = "magpie-core"
+description = "Clipboard history model, retention rules and storage for Magpie"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

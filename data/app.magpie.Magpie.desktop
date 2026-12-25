@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Cpy
+Name=Magpie
 GenericName=Clipboard History
 Comment=Clipboard history, emoji and symbols
-Exec=cpy settings
-Icon=app.cpy.Cpy
+Exec=magpie settings
+Icon=app.magpie.Magpie
 Categories=Utility;
 Keywords=clipboard;copy;paste;history;emoji;
 StartupNotify=false
-StartupWMClass=app.cpy.Cpy
+StartupWMClass=app.magpie.Magpie

@@ -5,9 +5,9 @@ import GLib from 'gi://GLib';
 
 Gio._promisify(Gio.DBusConnection.prototype, 'call');
 
-const WORK = GLib.getenv('CPY_WORK');
-const HISTORY = `${WORK}/run/cpy/history`;
-const PINNED = `${WORK}/data/cpy/pinned`;
+const WORK = GLib.getenv('MAGPIE_WORK');
+const HISTORY = `${WORK}/run/magpie/history`;
+const PINNED = `${WORK}/data/magpie/pinned`;
 const TIMEOUT_MS = 5000;
 const KEY_HOLD_MS = 40;
 
@@ -87,7 +87,7 @@ export const shell = {
     },
 
     async screenshot(name) {
-        const directory = GLib.getenv('CPY_SCREENSHOTS');
+        const directory = GLib.getenv('MAGPIE_SCREENSHOTS');
         if (!directory)
             return;
         await this.eval(`new Promise(resolve => {
@@ -107,7 +107,7 @@ export const panel = {
     window() {
         return shell.eval(`(() => {
             const window = global.display.list_all_windows()
-                .find(w => w.get_title() === 'Cpy Clipboard');
+                .find(w => w.get_title() === 'Magpie Clipboard');
             if (!window?.get_compositor_private()?.visible)
                 return null;
             const {x, y, width, height} = window.get_frame_rect();
@@ -233,7 +233,7 @@ export class Target {
     }
 
     async #activate(action, parameters) {
-        await call(`app.cpy.Test.${this.#name}`, `/app/cpy/Test/${this.#name}`,
+        await call(`app.magpie.Test.${this.#name}`, `/app/magpie/Test/${this.#name}`,
             'org.gtk.Actions', 'Activate',
             new GLib.Variant('(sava{sv})', [action, parameters, {}]));
         await sleep(50);

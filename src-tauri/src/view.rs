@@ -1,6 +1,6 @@
 //! What the user interface gets to see of the history.
 
-use cpy_core::{Entry, EntryId, History, Payload};
+use magpie_core::{Entry, EntryId, History, Payload};
 use serde::Serialize;
 
 /// Cards show a few lines, so there is no point in sending megabytes.

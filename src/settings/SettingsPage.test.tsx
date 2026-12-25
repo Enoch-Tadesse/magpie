@@ -80,7 +80,7 @@ describe("the shortcut", () => {
   it("is left to the desktop where it cannot be set", async () => {
     vi.mocked(api.shortcut).mockResolvedValue({ accelerator: null });
     await openSettings();
-    expect(screen.getByText(/cpy toggle/)).toBeTruthy();
+    expect(screen.getByText(/magpie toggle/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Shortcut/ })).toBeNull();
   });
 });

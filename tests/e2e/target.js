@@ -3,14 +3,14 @@
 // Usage: gjs -m target.js NAME OUTPUT_FILE
 //
 // Writes the field's text to OUTPUT_FILE whenever it changes. The tests drive
-// it through GActions on the bus name app.cpy.Test.NAME.
+// it through GActions on the bus name app.magpie.Test.NAME.
 import Gdk from 'gi://Gdk?version=4.0';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 
 const [name, outputPath] = ARGV;
-const app = new Gtk.Application({application_id: `app.cpy.Test.${name}`});
+const app = new Gtk.Application({application_id: `app.magpie.Test.${name}`});
 
 app.connect('activate', () => {
     const view = new Gtk.TextView({top_margin: 20, left_margin: 20});

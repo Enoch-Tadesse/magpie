@@ -12,7 +12,7 @@ import {Timers} from './lib/util.js';
 /** How long after the panel closes the daemon may still paste. */
 const PASTE_WINDOW_MS = 2000;
 
-export default class CpyExtension extends Extension {
+export default class MagpieExtension extends Extension {
     enable() {
         this._insertions = Promise.resolve();
         this._timers = new Timers();
@@ -72,7 +72,7 @@ export default class CpyExtension extends Extension {
         try {
             await call;
         } catch (error) {
-            console.warn(`Cpy: the daemon did not answer: ${error.message}`);
+            console.warn(`Magpie: the daemon did not answer: ${error.message}`);
         }
     }
 }

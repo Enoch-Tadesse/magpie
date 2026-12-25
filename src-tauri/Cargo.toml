@@ -1,5 +1,5 @@
 [package]
-name = "cpy"
+name = "magpie"
 description = "Clipboard history panel for Linux"
 version.workspace = true
 edition.workspace = true
@@ -7,14 +7,14 @@ rust-version.workspace = true
 license.workspace = true
 
 [lib]
-name = "cpy_lib"
+name = "magpie_lib"
 
 [[bin]]
-name = "cpy"
+name = "magpie"
 path = "src/main.rs"
 
 [dependencies]
-cpy-core.workspace = true
+magpie-core.workspace = true
 futures-util = { version = "0.3", default-features = false }
 gtk = "0.18"
 rustix = { version = "1", features = ["event", "fs"] }

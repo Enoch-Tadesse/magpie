@@ -17,7 +17,7 @@ use crate::platform::{self, Platform};
 const LABEL: &str = "panel";
 
 /// The GNOME Shell extension recognises the window by this title.
-const TITLE: &str = "Cpy Clipboard";
+const TITLE: &str = "Magpie Clipboard";
 
 const WIDTH: f64 = 392.0;
 const HEIGHT: f64 = 484.0;

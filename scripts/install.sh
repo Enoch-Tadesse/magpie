@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Installs Cpy for the current user. Needs no root, and can be run again to
+# Installs Magpie for the current user. Needs no root, and can be run again to
 # upgrade. Usage: scripts/install.sh [BINARY]
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/install-common.sh"
 
-built_binary="${1:-${CARGO_TARGET_DIR:-$root/target}/release/cpy}"
+built_binary="${1:-${CARGO_TARGET_DIR:-$root/target}/release/magpie}"
 [[ -x "$built_binary" ]] || fail "$built_binary does not exist; run 'make build' first"
 for tool in gdbus glib-compile-schemas; do
     command -v "$tool" >/dev/null || fail "$tool is missing; see the packages listed in README.md"
@@ -24,14 +24,14 @@ install_file() {
 # Prints a file from data/ with its command replaced by the installed binary's
 # absolute path: ~/.local/bin need not be in the session's PATH.
 with_binary_path() {
-    sed -E "s|^Exec=(/usr/bin/)?cpy |Exec=$escaped_binary_path |" "$1"
+    sed -E "s|^Exec=(/usr/bin/)?magpie |Exec=$escaped_binary_path |" "$1"
 }
 
 install_extension() {
     # Next to the extensions rather than among them, where GNOME would see it.
-    local staging="$data_home/gnome-shell/cpy-extension.new"
+    local staging="$data_home/gnome-shell/magpie-extension.new"
     mkdir -p "$extensions_dir"
-    rm -rf -- "${data_home:?}/gnome-shell/cpy-extension.new"
+    rm -rf -- "${data_home:?}/gnome-shell/magpie-extension.new"
     cp -r "$root/extension" "$staging"
     glib-compile-schemas --strict "$staging/schemas"
     chmod -R u=rwX,go=rX "$staging"

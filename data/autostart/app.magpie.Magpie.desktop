@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Cpy
+Name=Magpie
 Comment=Keeps the clipboard history
-Exec=cpy daemon
-Icon=app.cpy.Cpy
+Exec=magpie daemon
+Icon=app.magpie.Magpie
 NoDisplay=true
 StartupNotify=false

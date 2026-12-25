@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unpack the development packages needed to build Cpy into ./.sysroot, for
+# Unpack the development packages needed to build Magpie into ./.sysroot, for
 # machines where installing them system-wide (which needs root) is not an
 # option. Debian/Ubuntu only. The matching runtime libraries must already be
 # installed; only headers, pkg-config files and linker symlinks come from here.

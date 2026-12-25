@@ -65,7 +65,7 @@ export const api: typeof real.api = {
   appearance: vi.fn(async () => ({ dark: false, accent: null })),
   shortcut: vi.fn(async () => ({ accelerator: "<Super>v" })),
   setShortcut: vi.fn(async () => {}),
-  thumbnailUrl: (id) => `cpy-thumbnail://localhost/${id}`,
+  thumbnailUrl: (id) => `magpie-thumbnail://localhost/${id}`,
 };
 
 export const onEvent: typeof real.onEvent = (name, handler) => {

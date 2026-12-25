@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-use cpy_core::{Clip, Limits, Rejection};
+use magpie_core::{Clip, Limits, Rejection};
 use tauri::async_runtime::{JoinHandle, spawn_blocking};
 use tokio::time::timeout;
 use tracing::debug;

@@ -2,15 +2,15 @@
 # the running session.
 # shellcheck shell=bash disable=SC2034
 
-app_id=app.cpy.Cpy
-extension_uuid=cpy@cpy.app
+app_id=app.magpie.Magpie
+extension_uuid=magpie@magpie.app
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data_home="${XDG_DATA_HOME:-${HOME:?}/.local/share}"
 config_home="${XDG_CONFIG_HOME:-${HOME:?}/.config}"
 cache_home="${XDG_CACHE_HOME:-${HOME:?}/.cache}"
 
-binary_path="${HOME:?}/.local/bin/cpy"
+binary_path="${HOME:?}/.local/bin/magpie"
 desktop_path="$data_home/applications/$app_id.desktop"
 icon_path="$data_home/icons/hicolor/scalable/apps/$app_id.svg"
 service_path="$data_home/dbus-1/services/$app_id.service"

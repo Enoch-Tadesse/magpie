@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/linux-schema.json",
   "identifier": "default",
-  "description": "What the panel and settings windows may do besides calling Cpy's own commands",
+  "description": "What the panel and settings windows may do besides calling Magpie's own commands",
   "windows": ["panel", "settings"],
   "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
 }

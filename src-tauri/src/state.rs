@@ -4,8 +4,8 @@ use std::{
     sync::{Mutex, MutexGuard, PoisonError},
 };
 
-use cpy_core::{Clip, EntryId, History, Limits, PreparedClip};
 use gtk::glib;
+use magpie_core::{Clip, EntryId, History, Limits, PreparedClip};
 use tauri::{
     AppHandle, Emitter, Manager,
     async_runtime::{spawn, spawn_blocking},
@@ -28,16 +28,18 @@ pub struct State {
 }
 
 impl State {
-    pub fn load() -> cpy_core::Result<Self> {
+    pub fn load() -> magpie_core::Result<Self> {
         let history = History::open(
-            glib::user_runtime_dir().join("cpy/history"),
-            glib::user_data_dir().join("cpy/pinned"),
+            glib::user_runtime_dir().join("magpie/history"),
+            glib::user_data_dir().join("magpie/pinned"),
             Limits::default(),
         )?;
         Ok(Self {
             history: Mutex::new(history),
-            settings: Mutex::new(Stored::load(glib::user_config_dir().join("cpy/settings.json"))),
-            recent: Mutex::new(Stored::load(glib::user_data_dir().join("cpy/recent.json"))),
+            settings: Mutex::new(Stored::load(
+                glib::user_config_dir().join("magpie/settings.json"),
+            )),
+            recent: Mutex::new(Stored::load(glib::user_data_dir().join("magpie/recent.json"))),
             captures: Mutex::default(),
         })
     }
@@ -116,7 +118,7 @@ async fn record(app: AppHandle, capture: Capture) {
     }
 }
 
-fn store(app: &AppHandle, clip: Clip) -> cpy_core::Result<Option<EntryId>> {
+fn store(app: &AppHandle, clip: Clip) -> magpie_core::Result<Option<EntryId>> {
     let state = app.state::<State>();
     let limits = *state.history().limits();
     // Decoding images is slow, so the history is not locked meanwhile.

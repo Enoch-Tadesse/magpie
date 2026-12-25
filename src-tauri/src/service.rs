@@ -15,9 +15,9 @@ use crate::{
 };
 
 /// Where the daemon's object lives.
-pub const OBJECT_PATH: &str = "/app/cpy/Cpy";
+pub const OBJECT_PATH: &str = "/app/magpie/Magpie";
 
-/// Serves `app.cpy.Cpy1`.
+/// Serves `app.magpie.Magpie1`.
 #[derive(Debug)]
 pub struct Service {
     app: AppHandle,
@@ -33,7 +33,7 @@ fn failed(error: impl std::fmt::Display) -> fdo::Error {
     fdo::Error::Failed(error.to_string())
 }
 
-#[interface(name = "app.cpy.Cpy1")]
+#[interface(name = "app.magpie.Magpie1")]
 impl Service {
     /// Opens the panel, or closes it if it is open.
     async fn toggle(&self) -> fdo::Result<()> {
@@ -76,9 +76,9 @@ impl Service {
 
 /// What the command line needs from a running daemon.
 #[proxy(
-    interface = "app.cpy.Cpy1",
-    default_service = "app.cpy.Cpy",
-    default_path = "/app/cpy/Cpy",
+    interface = "app.magpie.Magpie1",
+    default_service = "app.magpie.Magpie",
+    default_path = "/app/magpie/Magpie",
     gen_blocking = false
 )]
 pub trait Daemon {

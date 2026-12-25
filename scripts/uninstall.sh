@@ -24,21 +24,21 @@ rm -f -- "$binary_path"
 
 schemas="$extensions_dir/$extension_uuid/schemas"
 if $purge && [[ -f "$schemas/gschemas.compiled" ]]; then
-    gsettings --schemadir "$schemas" reset-recursively org.gnome.shell.extensions.cpy || true
+    gsettings --schemadir "$schemas" reset-recursively org.gnome.shell.extensions.magpie || true
 fi
 rm -rf -- "${extensions_dir:?}/${extension_uuid:?}"
 [[ ! -d "$data_home/icons/hicolor" ]] || touch "$data_home/icons/hicolor"
 
-echo "Uninstalled Cpy."
+echo "Uninstalled Magpie."
 if $purge; then
-    rm -rf -- "${data_home:?}/cpy" "${config_home:?}/cpy"
+    rm -rf -- "${data_home:?}/magpie" "${config_home:?}/magpie"
     # The web view's own files.
     rm -rf -- "${data_home:?}/${app_id:?}" "${cache_home:?}/${app_id:?}"
     if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
-        rm -rf -- "${XDG_RUNTIME_DIR:?}/cpy"
+        rm -rf -- "${XDG_RUNTIME_DIR:?}/magpie"
     fi
     echo "Deleted pinned items, settings and history."
 else
-    echo "Kept pinned items in $data_home/cpy and settings in $config_home/cpy."
+    echo "Kept pinned items in $data_home/magpie and settings in $config_home/magpie."
     echo "To delete them as well, run: scripts/uninstall.sh --purge"
 fi

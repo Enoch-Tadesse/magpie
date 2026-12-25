@@ -8,7 +8,7 @@ CARGO := source scripts/env.sh && cargo
 	check check-rust check-frontend check-extension check-scripts e2e
 
 build: frontend
-	$(CARGO) build --release -p cpy --features tauri/custom-protocol
+	$(CARGO) build --release -p magpie --features tauri/custom-protocol
 
 frontend: node_modules/.package-lock.json
 	npx vite build
@@ -53,13 +53,13 @@ check-scripts:
 	for script in scripts/*.sh tests/e2e/*.sh; do bash -n "$$script"; done
 	! command -v shellcheck >/dev/null || shellcheck -x -P SCRIPTDIR scripts/*.sh tests/e2e/*.sh
 	! command -v desktop-file-validate >/dev/null || \
-		desktop-file-validate data/app.cpy.Cpy.desktop data/autostart/app.cpy.Cpy.desktop
+		desktop-file-validate data/app.magpie.Magpie.desktop data/autostart/app.magpie.Magpie.desktop
 
 # Needs GNOME Shell. Runs parts of the suite in parallel, each in a headless
 # session of its own. ONLY=part-of-a-name selects tests.
 E2E_SHARDS := 1 2 3
 e2e: frontend
-	$(CARGO) build -p cpy --features tauri/custom-protocol
+	$(CARGO) build -p magpie --features tauri/custom-protocol
 	$(MAKE) --no-print-directory --output-sync -k -j $(E2E_SHARDS:%=e2e-shard-%)
 
 e2e-shard-%:

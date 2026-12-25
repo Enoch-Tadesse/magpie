@@ -33,7 +33,7 @@ const tests = {
         assertEqual(nearCaret, true, `panel ${JSON.stringify(window)} near ${JSON.stringify(frame)}`);
         const listed = await shell.eval(
             `global.display.get_tab_list(0, null).map(w => w.get_title())`);
-        assertEqual(listed.includes('Cpy Clipboard'), false, 'panel in Alt+Tab');
+        assertEqual(listed.includes('Magpie Clipboard'), false, 'panel in Alt+Tab');
     },
 
     async 'Escape and the shortcut both close it'() {
@@ -210,12 +210,12 @@ const tests = {
             w => w.get_title() === '${title}' && w.get_compositor_private()?.visible)`);
         const {x, y} = await panel.open();
         await shell.eval(`testInput.click(${x + 323}, ${y + 45})`);
-        await waitFor('the settings are open', () => visible('Cpy Settings'));
+        await waitFor('the settings are open', () => visible('Magpie Settings'));
         await panel.waitUntilClosed();
         await waitFor('they have the focus',
-            async () => await shell.focusedWindow() === 'Cpy Settings');
+            async () => await shell.focusedWindow() === 'Magpie Settings');
         await shell.eval(`global.display.focus_window.delete(global.get_current_time())`);
-        await waitFor('they are closed', async () => !await visible('Cpy Settings'));
+        await waitFor('they are closed', async () => !await visible('Magpie Settings'));
         await shell.activate('Editor');
     },
 
@@ -283,14 +283,14 @@ const tests = {
         await shell.press(Key.ESC);
         await waitFor('it is closed', async () => !await trayOpen());
 
-        await shell.eval(`Main.extensionManager.disableExtension('cpy@cpy.app')`);
+        await shell.eval(`Main.extensionManager.disableExtension('magpie@magpie.app')`);
         await sleep(300);
         await shell.press(Key.SUPER, Key.V);
         assertEqual(await trayOpen(), true, 'Super+V opens the notification list');
         await shell.press(Key.ESC);
         await waitFor('it is closed', async () => !await trayOpen());
 
-        await shell.eval(`Main.extensionManager.enableExtension('cpy@cpy.app')`);
+        await shell.eval(`Main.extensionManager.enableExtension('magpie@magpie.app')`);
         // GNOME also restarts other extensions, which may take the focus.
         await sleep(1000);
         await shell.activate('Editor');
@@ -299,7 +299,7 @@ const tests = {
 
     async 'other programs cannot make it type'() {
         const attempt = method => call(
-            'app.cpy.Shell', '/app/cpy/Shell', 'app.cpy.Shell1', method).catch(() => 'refused');
+            'app.magpie.Shell', '/app/magpie/Shell', 'app.magpie.Shell1', method).catch(() => 'refused');
         assertEqual(await attempt('Paste'), 'refused', 'Paste');
     },
 
@@ -307,7 +307,7 @@ const tests = {
         await target.copyText('before the crash');
         const [pid] = await call('org.freedesktop.DBus', '/org/freedesktop/DBus',
             'org.freedesktop.DBus', 'GetConnectionUnixProcessID',
-            new GLib.Variant('(s)', ['app.cpy.Cpy']));
+            new GLib.Variant('(s)', ['app.magpie.Magpie']));
         GLib.spawn_command_line_sync(`kill -9 ${pid}`);
         await sleep(300);
         await target.copyText('after the crash');

@@ -80,7 +80,7 @@ impl Keyboard {
         key: u32,
     ) -> Result {
         let mut file = File::from(
-            memfd_create("cpy-keymap", MemfdFlags::CLOEXEC).map_err(std::io::Error::from)?,
+            memfd_create("magpie-keymap", MemfdFlags::CLOEXEC).map_err(std::io::Error::from)?,
         );
         file.write_all(KEYMAP.as_bytes())?;
         file.write_all(b"\0")?;

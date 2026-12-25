@@ -5,9 +5,9 @@
 pub const PROTOCOL_VERSION: u32 = 1;
 
 #[zbus::proxy(
-    interface = "app.cpy.Shell1",
-    default_service = "app.cpy.Shell",
-    default_path = "/app/cpy/Shell",
+    interface = "app.magpie.Shell1",
+    default_service = "app.magpie.Shell",
+    default_path = "/app/magpie/Shell",
     gen_blocking = false
 )]
 pub trait Shell {

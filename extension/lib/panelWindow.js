@@ -3,8 +3,8 @@ import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const APP_ID = 'app.cpy.Cpy';
-const TITLE = 'Cpy Clipboard';
+const APP_ID = 'app.magpie.Magpie';
+const TITLE = 'Magpie Clipboard';
 
 /** Distance from the caret, and from the edges of the work area. */
 const CARET_GAP = 8;

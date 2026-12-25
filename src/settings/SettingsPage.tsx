@@ -63,7 +63,7 @@ export function SettingsPage() {
             <FieldDescription>
               {shortcut.accelerator
                 ? "Opens the clipboard history. Click it, then press the new keys."
-                : "To open the panel with a shortcut, add one that runs “cpy toggle” in your desktop's keyboard settings."}
+                : "To open the panel with a shortcut, add one that runs “magpie toggle” in your desktop's keyboard settings."}
             </FieldDescription>
             {shortcutError && <FieldError>{shortcutError}</FieldError>}
           </FieldContent>

@@ -61,7 +61,7 @@ export const api = {
   appearance: () => invoke<Appearance>("appearance"),
   shortcut: () => invoke<Shortcut>("shortcut"),
   setShortcut: (accelerator: string) => invoke<void>("set_shortcut", { accelerator }),
-  thumbnailUrl: (id: number) => `cpy-thumbnail://localhost/${id}`,
+  thumbnailUrl: (id: number) => `magpie-thumbnail://localhost/${id}`,
 };
 
 interface Events {

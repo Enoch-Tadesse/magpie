@@ -16,7 +16,7 @@ pub fn open(app: &AppHandle) -> tauri::Result<()> {
     }
     let background = if appearance::current(app).dark { DARK_BACKGROUND } else { LIGHT_BACKGROUND };
     WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("settings.html".into()))
-        .title("Cpy Settings")
+        .title("Magpie Settings")
         .inner_size(520.0, 600.0)
         .min_inner_size(400.0, 420.0)
         .background_color(background)

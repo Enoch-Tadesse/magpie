@@ -111,7 +111,7 @@ mod tests {
     #[test]
     fn remembers_changes() {
         let dir = TempDir::new().unwrap();
-        let path = dir.path().join("cpy/settings.json");
+        let path = dir.path().join("magpie/settings.json");
         let mut stored = Stored::<Settings>::load(path.clone());
         stored.update(|settings| settings.theme = Theme::Dark).unwrap();
         assert_eq!(Stored::<Settings>::load(path).get().theme, Theme::Dark);

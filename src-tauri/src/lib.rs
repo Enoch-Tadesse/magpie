@@ -1,4 +1,4 @@
-//! Cpy: a clipboard history panel for Linux.
+//! Magpie: a clipboard history panel for Linux.
 //!
 //! One background process owns the history and the panel's window. On GNOME,
 //! desktop integration (watching the clipboard, the global shortcut, pasting)
@@ -23,4 +23,4 @@ mod view;
 pub use cli::run;
 
 /// Application id, D-Bus name and Wayland app id.
-const APP_ID: &str = "app.cpy.Cpy";
+const APP_ID: &str = "app.magpie.Magpie";

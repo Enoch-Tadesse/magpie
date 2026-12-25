@@ -1,16 +1,16 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const BUS_NAME = 'app.cpy.Shell';
-const DAEMON_NAME = 'app.cpy.Cpy';
-const OBJECT_PATH = '/app/cpy/Shell';
+const BUS_NAME = 'app.magpie.Shell';
+const DAEMON_NAME = 'app.magpie.Magpie';
+const OBJECT_PATH = '/app/magpie/Shell';
 
 /** Raised whenever this interface or the daemon's changes incompatibly. */
 const PROTOCOL_VERSION = 1;
 
 const INTERFACE = `
 <node>
-  <interface name="app.cpy.Shell1">
+  <interface name="app.magpie.Shell1">
     <property name="ProtocolVersion" type="u" access="read"/>
     <property name="Shortcut" type="s" access="read"/>
     <method name="SetShortcut"><arg name="accelerator" type="s" direction="in"/></method>
@@ -69,11 +69,11 @@ export class Service {
     async #answer(invocation, action) {
         try {
             if (!await isDaemon(invocation.get_sender()))
-                throw new Error('Only the Cpy daemon may call this');
+                throw new Error('Only the Magpie daemon may call this');
             await action();
             invocation.return_value(null);
         } catch (error) {
-            invocation.return_dbus_error('app.cpy.Shell1.Error', error.message);
+            invocation.return_dbus_error('app.magpie.Shell1.Error', error.message);
         }
     }
 }

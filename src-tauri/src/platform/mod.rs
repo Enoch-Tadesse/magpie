@@ -1,4 +1,4 @@
-//! What Cpy needs from the desktop besides its windows: news of clipboard
+//! What Magpie needs from the desktop besides its windows: news of clipboard
 //! changes, a way to paste into other applications, and a panel that opens in
 //! the right place and closes at the right time.
 //!
@@ -44,7 +44,7 @@ pub enum Error {
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;
 
-/// The desktop Cpy is running on.
+/// The desktop Magpie is running on.
 #[derive(Debug)]
 pub struct Platform {
     extension: ShellProxy<'static>,
@@ -86,7 +86,7 @@ impl Platform {
         Ok(self.extension.insert_text(text).await?)
     }
 
-    /// The shortcut that opens the panel, if this desktop lets Cpy manage it.
+    /// The shortcut that opens the panel, if this desktop lets Magpie manage it.
     pub async fn shortcut(&self) -> Option<String> {
         self.extension.shortcut().await.ok()
     }

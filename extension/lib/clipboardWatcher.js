@@ -7,7 +7,7 @@ Gio._promisify(Gio.OutputStream.prototype, 'close_async');
 Gio._promisify(Meta.Selection.prototype, 'transfer_async');
 
 /** Offered by the daemon with everything it puts on the clipboard. */
-const OWN_MARKER = 'application/x-cpy-selection';
+const OWN_MARKER = 'application/x-magpie-selection';
 
 /** Applications often announce one copy several times in quick succession. */
 const SETTLE_MS = 50;
@@ -86,7 +86,7 @@ export class ClipboardWatcher {
         this.#capture(this.#mimeTypes, available, read.cancellable)
             .catch(error => {
                 if (!read.cancellable.is_cancelled())
-                    console.warn(`Cpy: cannot record clipboard: ${error.message}`);
+                    console.warn(`Magpie: cannot record clipboard: ${error.message}`);
             })
             .finally(() => {
                 if (this.#read === read)

@@ -8,7 +8,7 @@ use crate::{daemon, service::DaemonProxy};
 const USAGE: &str = "\
 Clipboard history panel
 
-Usage: cpy [COMMAND]
+Usage: magpie [COMMAND]
 
 Commands:
   settings   Open the settings window (default)
@@ -22,7 +22,7 @@ Options:
 /// Runs the command given on the command line.
 #[must_use]
 pub fn run() -> ExitCode {
-    let filter = EnvFilter::try_from_env("CPY_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
+    let filter = EnvFilter::try_from_env("MAGPIE_LOG").unwrap_or_else(|_| EnvFilter::new("info"));
     tracing_subscriber::fmt().with_env_filter(filter).with_writer(std::io::stderr).init();
 
     let argument = std::env::args().nth(1);
@@ -35,18 +35,18 @@ pub fn run() -> ExitCode {
             Ok(())
         }
         Some("-V" | "--version") => {
-            println!("cpy {}", env!("CARGO_PKG_VERSION"));
+            println!("magpie {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         Some(unknown) => {
-            eprintln!("cpy: unknown command '{unknown}'\n\n{USAGE}");
+            eprintln!("magpie: unknown command '{unknown}'\n\n{USAGE}");
             return ExitCode::from(2);
         }
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("cpy: {error}");
+            eprintln!("magpie: {error}");
             ExitCode::FAILURE
         }
     }

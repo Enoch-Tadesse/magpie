@@ -35,7 +35,7 @@ atom_manager! {
         CLIPBOARD,
         INCR,
         TARGETS,
-        CPY_DATA,
+        MAGPIE_DATA,
     }
 }
 
@@ -188,7 +188,7 @@ impl Watcher {
             requestor,
             self.atoms.CLIPBOARD,
             target,
-            self.atoms.CPY_DATA,
+            self.atoms.MAGPIE_DATA,
             CURRENT_TIME,
         )?;
         let property = self.wait_for(|event| match event {
@@ -227,7 +227,7 @@ impl Watcher {
     }
 
     fn take_property(&self, window: Window) -> Result<GetPropertyReply, TransferError> {
-        let property = self.atoms.CPY_DATA;
+        let property = self.atoms.MAGPIE_DATA;
         let cookie =
             self.connection.get_property(true, window, property, AtomEnum::ANY, 0, u32::MAX)?;
         Ok(cookie.reply()?)

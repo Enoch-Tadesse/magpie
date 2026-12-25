@@ -5,12 +5,12 @@ Gio._promisify(Gio.DBusConnection.prototype, 'call');
 Gio._promisify(Gio.DBusConnection.prototype,
     'call_with_unix_fd_list', 'call_with_unix_fd_list_finish');
 
-const BUS_NAME = 'app.cpy.Cpy';
-const OBJECT_PATH = '/app/cpy/Cpy';
-const INTERFACE = 'app.cpy.Cpy1';
+const BUS_NAME = 'app.magpie.Magpie';
+const OBJECT_PATH = '/app/magpie/Magpie';
+const INTERFACE = 'app.magpie.Magpie1';
 const TIMEOUT_MS = 10_000;
 
-/** Client for the Cpy daemon. The session bus starts it when needed. */
+/** Client for the Magpie daemon. The session bus starts it when needed. */
 export class Daemon {
     #cancellable = new Gio.Cancellable();
 

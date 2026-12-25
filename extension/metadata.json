@@ -1,7 +1,7 @@
 {
-  "uuid": "cpy@cpy.app",
-  "name": "Cpy",
-  "description": "Desktop integration for the Cpy clipboard history: records copies, opens the panel with a shortcut and pastes into the focused window.",
+  "uuid": "magpie@magpie.app",
+  "name": "Magpie",
+  "description": "Desktop integration for the Magpie clipboard history: records copies, opens the panel with a shortcut and pastes into the focused window.",
   "shell-version": ["50"],
-  "settings-schema": "org.gnome.shell.extensions.cpy"
+  "settings-schema": "org.gnome.shell.extensions.magpie"
 }
