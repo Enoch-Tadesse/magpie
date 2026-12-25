@@ -4,7 +4,7 @@ SHELL := bash
 # Uses ./.sysroot if scripts/setup-sysroot.sh created one.
 CARGO := source scripts/env.sh && cargo
 
-.PHONY: build frontend install uninstall package \
+.PHONY: build frontend install uninstall package archive \
 	check check-rust check-frontend check-extension check-scripts e2e
 
 build: frontend
@@ -32,6 +32,17 @@ package: node_modules/.package-lock.json
 	glib-compile-schemas --strict target/package/extension/schemas
 	source scripts/env.sh && npx tauri build
 
+# What get.sh downloads: the built program with its installer.
+ARCHIVE := target/magpie-linux-x86_64.tar.gz
+archive:
+	rm -rf target/archive
+	mkdir -p target/archive/magpie/scripts
+	cp -r target/release/magpie extension data LICENSE target/archive/magpie
+	cp scripts/{install,uninstall,install-common}.sh scripts/set-extension.js \
+		target/archive/magpie/scripts
+	tar -czf $(ARCHIVE) -C target/archive --owner=0 --group=0 magpie
+	cd $(dir $(ARCHIVE)) && sha256sum $(notdir $(ARCHIVE)) >$(notdir $(ARCHIVE)).sha256
+
 check: check-frontend check-rust check-extension check-scripts
 
 # Tauri reads dist/ at compile time.
@@ -50,8 +61,8 @@ check-extension: node_modules/.package-lock.json
 	glib-compile-schemas --strict --dry-run extension/schemas
 
 check-scripts:
-	for script in scripts/*.sh tests/e2e/*.sh; do bash -n "$$script"; done
-	! command -v shellcheck >/dev/null || shellcheck -x -P SCRIPTDIR scripts/*.sh tests/e2e/*.sh
+	for script in *.sh scripts/*.sh tests/e2e/*.sh; do bash -n "$$script"; done
+	! command -v shellcheck >/dev/null || shellcheck -x -P SCRIPTDIR *.sh scripts/*.sh tests/e2e/*.sh
 	! command -v desktop-file-validate >/dev/null || \
 		desktop-file-validate data/app.magpie.Magpie.desktop data/autostart/app.magpie.Magpie.desktop
 
