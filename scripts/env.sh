@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Source this file to build against ./.sysroot (see setup-sysroot.sh).
 # It does nothing when the sysroot has not been created.
 _magpie_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

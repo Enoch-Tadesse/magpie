@@ -21,8 +21,8 @@ mkdir -p "$work"/{home,config,data/dbus-1/services,data/gnome-shell/extensions,c
 mkdir -m 700 "$work/run"
 
 extensions="$work/data/gnome-shell/extensions"
-cp -r "$root/extension" "$extensions/magpie@magpie.app"
-cp -r "$root/tests/e2e/helper@magpie.app" "$extensions/"
+cp -R "$root/extension" "$extensions/magpie@magpie.app"
+cp -R "$root/tests/e2e/helper@magpie.app" "$extensions/"
 glib-compile-schemas "$extensions/magpie@magpie.app/schemas"
 cat > "$work/data/dbus-1/services/app.magpie.Magpie.service" <<SERVICE
 [D-BUS Service]

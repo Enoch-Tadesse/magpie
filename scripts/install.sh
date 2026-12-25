@@ -32,7 +32,7 @@ install_extension() {
     local staging="$data_home/gnome-shell/magpie-extension.new"
     mkdir -p "$extensions_dir"
     rm -rf -- "${data_home:?}/gnome-shell/magpie-extension.new"
-    cp -r "$root/extension" "$staging"
+    cp -R "$root/extension" "$staging"
     glib-compile-schemas --strict "$staging/schemas"
     chmod -R u=rwX,go=rX "$staging"
     rm -rf -- "${extensions_dir:?}/${extension_uuid:?}"
@@ -43,6 +43,7 @@ install_extension() {
 # for sed.
 quoted_binary_path="$binary_path"
 [[ "$binary_path" != *[[:space:]]* ]] || quoted_binary_path="\"$binary_path\""
+# shellcheck disable=SC2001 # The pattern is easier to read in sed.
 escaped_binary_path="$(sed 's/[&|\\]/\\&/g' <<<"$quoted_binary_path")"
 
 install_file 755 "$binary_path" <"$built_binary"

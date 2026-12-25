@@ -35,12 +35,13 @@ jobs:
       - run: make package archive
       - name: Collect the files to release
         run: |
-          mkdir dist
-          cp target/magpie-linux-x86_64.tar.gz* target/release/bundle/*/*.{deb,rpm} dist
+          mkdir release
+          cp target/magpie-linux-x86_64.tar.gz* target/release/bundle/deb/*.deb \
+            target/release/bundle/rpm/*.rpm release
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
-          path: dist
+          name: release
+          path: release
 
   # On systems that have nothing installed yet.
   test-install:
@@ -53,13 +54,13 @@ jobs:
         include:
           - image: ubuntu:24.04
             prepare: apt-get update && apt-get install --yes curl
-            package: apt-get install --yes ./dist/*.deb
+            package: apt-get install --yes ./release/*.deb
           - image: ubuntu:26.04
             prepare: apt-get update && apt-get install --yes curl
-            package: apt-get install --yes ./dist/*.deb
+            package: apt-get install --yes ./release/*.deb
           - image: fedora:latest
             prepare: dnf install --assumeyes tar gzip
-            package: dnf install --assumeyes ./dist/*.rpm
+            package: dnf install --assumeyes ./release/*.rpm
           - image: archlinux:latest
             prepare: pacman -Syu --noconfirm
     container: ${{ matrix.image }}
@@ -71,16 +72,16 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist
+          name: release
+          path: release
       - name: Install with get.sh
         run: |
-          export MAGPIE_RELEASE_URL="file://$PWD/dist"
+          export MAGPIE_RELEASE_URL="file://$PWD/release"
           cat get.sh | bash
           "$HOME/.local/bin/magpie" --version
       - name: Uninstall with get.sh
         run: |
-          export MAGPIE_RELEASE_URL="file://$PWD/dist"
+          export MAGPIE_RELEASE_URL="file://$PWD/release"
           cat get.sh | bash -s -- --uninstall
           test ! -e "$HOME/.local/bin/magpie"
       - name: Install the package
@@ -97,12 +98,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist
+          name: release
+          path: release
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --title "Magpie $GITHUB_REF_NAME" \
-            --generate-notes dist/*
+            --generate-notes release/*
