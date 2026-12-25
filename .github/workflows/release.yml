@@ -6,13 +6,13 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   RUSTUP_TOOLCHAIN: 1.94.1
 
 jobs:
-  release:
+  build:
     # An old system, so that the program also runs on newer ones.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -33,10 +33,76 @@ jobs:
         run: rustup toolchain install $RUSTUP_TOOLCHAIN --profile minimal
       - run: npm ci
       - run: make package archive
+      - name: Collect the files to release
+        run: |
+          mkdir dist
+          cp target/magpie-linux-x86_64.tar.gz* target/release/bundle/*/*.{deb,rpm} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  # On systems that have nothing installed yet.
+  test-install:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            prepare: apt-get update && apt-get install --yes curl
+            package: apt-get install --yes ./dist/*.deb
+          - image: ubuntu:26.04
+            prepare: apt-get update && apt-get install --yes curl
+            package: apt-get install --yes ./dist/*.deb
+          - image: fedora:latest
+            prepare: dnf install --assumeyes tar gzip
+            package: dnf install --assumeyes ./dist/*.rpm
+          - image: archlinux:latest
+            prepare: pacman -Syu --noconfirm
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: ${{ matrix.prepare }}
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Install with get.sh
+        run: |
+          export MAGPIE_RELEASE_URL="file://$PWD/dist"
+          cat get.sh | bash
+          "$HOME/.local/bin/magpie" --version
+      - name: Uninstall with get.sh
+        run: |
+          export MAGPIE_RELEASE_URL="file://$PWD/dist"
+          cat get.sh | bash -s -- --uninstall
+          test ! -e "$HOME/.local/bin/magpie"
+      - name: Install the package
+        if: matrix.package
+        run: |
+          ${{ matrix.package }}
+          /usr/bin/magpie --version
+
+  release:
+    needs: [build, test-install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --title "Magpie $GITHUB_REF_NAME" --generate-notes \
-            target/magpie-linux-x86_64.tar.gz* \
-            target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm
+          gh release create "$GITHUB_REF_NAME" --draft --title "Magpie $GITHUB_REF_NAME" \
+            --generate-notes dist/*
