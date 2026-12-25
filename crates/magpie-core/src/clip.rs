@@ -112,8 +112,7 @@ impl Formats {
 /// HTML and dropping the trailing NUL some X11 clients add.
 fn into_text(data: Vec<u8>) -> String {
     let utf16 = |unit: fn([u8; 2]) -> u16| {
-        let units: Vec<u16> =
-            data[2..].chunks_exact(2).map(|pair| unit([pair[0], pair[1]])).collect();
+        let units: Vec<u16> = data[2..].as_chunks().0.iter().map(|&pair| unit(pair)).collect();
         String::from_utf16_lossy(&units)
     };
     let mut text = match data.get(..2) {
