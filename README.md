@@ -4,6 +4,22 @@ A clipboard history panel for Linux that works like <kbd>Win</kbd>+<kbd>V</kbd>
 in Windows 11. Press <kbd>Super</kbd>+<kbd>V</kbd>, pick something you copied
 earlier, and it is pasted into the window you were using.
 
+![The clipboard history in the light theme and the emoji in the dark theme](docs/images/panel.png)
+
+## Install
+
+    curl -fsSL https://raw.githubusercontent.com/Enoch-Tadesse/magpie/main/get.sh | bash
+
+Then **log out and back in once**, and press <kbd>Super</kbd>+<kbd>V</kbd>.
+
+This installs the [latest release](https://github.com/Enoch-Tadesse/magpie/releases/latest)
+for your user on 64-bit x86 Linux. It uses `sudo` only if a system library is
+missing. Run it again to upgrade. To uninstall:
+
+    curl -fsSL https://raw.githubusercontent.com/Enoch-Tadesse/magpie/main/get.sh | bash -s -- --uninstall
+
+Magpie is made for GNOME 50 and works with limits on [other desktops](#requirements).
+
 ## Compared with Windows
 
 The same:
@@ -69,7 +85,8 @@ back in once afterwards**, since GNOME on Wayland loads new extensions only at
 login. To upgrade, run both commands again.
 
 `make uninstall` removes everything except your pinned items and settings. To
-delete those too, run `scripts/uninstall.sh --purge`.
+delete those too, run `scripts/uninstall.sh --purge`, or add `--purge` to the
+uninstall command above.
 
 `make package` builds a deb and an rpm in `target/release/bundle`. After
 installing one, log out and in, then turn the extension on with
@@ -88,6 +105,8 @@ installing one, log out and in, then turn the extension on with
 
 Clicking an item pastes it. Clicking outside the panel closes it, and dragging
 its top edge moves it. Terminals receive <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.
+
+<img src="docs/images/settings.png" alt="The settings window" width="480">
 
 **To change the shortcut**, open Magpie from the app grid (or the gear in the
 panel), click the shortcut and press the new keys. GNOME uses
@@ -131,6 +150,9 @@ explains the design.
     make check-extension   # eslint and the settings schema
     make check-scripts     # install scripts and desktop entries
     make e2e               # the whole program in a headless GNOME session
+
+To release, raise the version in `Cargo.toml` and `package.json` and push a tag
+such as `v0.2.0`. GitHub then builds a draft release to test and publish.
 
 After changing the extension, run `make install` and log out and in.
 
